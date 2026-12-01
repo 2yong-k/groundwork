@@ -601,21 +601,66 @@ function loadSchema(schemaPath) {
   return schema;
 }
 
+// Native Windows has no O_NOFOLLOW or O_NONBLOCK in Node, so the input is checked around a plain read-only open.
+// G1: the bytes parsed come from a regular file that lstat reported as no link and that is the file opened (volume serial and file id).
+//     Node reports a junction as a link only when its target is a drive-letter path (C1).
+// G2: the size cap holds before and during the read, and strict UTF-8 holds, as on POSIX.
+// G3: device, UNC and stream paths are refused before any open; a device reached through a swapped link fails the fstat check before any read.
+// G4: a filesystem that reports no file id (id 0) fails closed. FAT reports one, the position of the file's directory entry, so FAT input is
+//     read; exFAT is unmeasured.
+// C1: the open is not no-follow: a leaf swapped for a link after lstat is followed (an oplock wait, a pipe server touched) before fstat refuses it.
+//     A junction to a volume or device path at the leaf is followed at lstat and read as its target; only a process that can write the
+//     input folder can plant it, and that process could write the input itself.
+// C2: directory components are not checked, as on POSIX, where O_NOFOLLOW covers only the last component.
+// C3: on ReFS the 64-bit file id Node reports is not guaranteed unique, and on FAT a file put in the same directory entry keeps the id, so a
+//     swap to a file with a colliding id passes.
+// C4: hard links are accepted, as on POSIX.
+// C5: native Windows has no sandbox: a safe validator does not make it safe to run target code.
+function openInputWin32(file) {
+  const abs = path.resolve(file);
+  if (/^[\\/]{2}/.test(file) || /^[\\/]{2}/.test(abs) || abs.indexOf(":", 2) !== -1) {
+    throw new SafeInputError("input path must be a local drive path (no device, UNC or stream name)");
+  }
+  const checked = fs.lstatSync(abs, { bigint: true });
+  if (checked.isSymbolicLink()) throw new SafeInputError("input must not be a symlink");
+  if (!checked.isFile()) throw new SafeInputError("input must be a regular file");
+  if (checked.size > BigInt(LIMITS.inputBytes)) throw new SafeInputError(`input exceeds ${LIMITS.inputBytes} byte limit`);
+  if (checked.ino === 0n) throw new SafeInputError("file identity is unavailable on this filesystem");
+  const descriptor = fs.openSync(abs, fs.constants.O_RDONLY);
+  try {
+    const opened = fs.fstatSync(descriptor, { bigint: true });
+    if (
+      !opened.isFile() ||
+      opened.size > BigInt(LIMITS.inputBytes) ||
+      opened.dev !== checked.dev ||
+      opened.ino !== checked.ino
+    ) {
+      throw new SafeInputError("input changed while it was opened");
+    }
+    return descriptor;
+  } catch (error) {
+    fs.closeSync(descriptor);
+    throw error;
+  }
+}
+
 function readFileWithinLimit(file) {
   const noFollow = fs.constants.O_NOFOLLOW;
   const nonBlock = fs.constants.O_NONBLOCK;
-  if (!Number.isInteger(noFollow) || noFollow === 0 || !Number.isInteger(nonBlock) || nonBlock === 0) {
-    throw new SafeInputError("OS no-follow and nonblocking input protection is unavailable");
-  }
-
   let descriptor;
-  try {
-    descriptor = fs.openSync(file, fs.constants.O_RDONLY | noFollow | nonBlock);
-  } catch (error) {
-    if (error && (error.code === "ELOOP" || error.code === "EMLINK")) {
-      throw new SafeInputError("input must not be a symlink");
+  if (Number.isInteger(noFollow) && noFollow !== 0 && Number.isInteger(nonBlock) && nonBlock !== 0) {
+    try {
+      descriptor = fs.openSync(file, fs.constants.O_RDONLY | noFollow | nonBlock);
+    } catch (error) {
+      if (error && (error.code === "ELOOP" || error.code === "EMLINK")) {
+        throw new SafeInputError("input must not be a symlink");
+      }
+      throw error;
     }
-    throw error;
+  } else if (process.platform === "win32") {
+    descriptor = openInputWin32(file);
+  } else {
+    throw new SafeInputError("OS no-follow and nonblocking input protection is unavailable");
   }
   try {
     const stat = fs.fstatSync(descriptor);

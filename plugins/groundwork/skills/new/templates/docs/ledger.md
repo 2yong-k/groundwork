@@ -2,11 +2,11 @@
 Status: in use
 Date: YYYY-MM-DD
 
-A table that numbers defects · UX · requests · security · debt. **Do not write the current situation here** — what to do now goes in the handoff (`docs/plans/handoff.md`). Get the open rows with `rg '^\| [A-Z]+-[0-9]+ .*\| (open|active|verifying|on hold)[^|]*\|$' docs/ledger.md`, and do not copy them into the handoff.
+A table that numbers defects · UX · requests · security · debt. **Do not write the current situation here** — what to do now goes in the handoff (`docs/plans/handoff.md`). Get the open rows with `node scripts/trunk.mjs ledger`, and do not copy them into the handoff.
 
-- A number once used is never reused. Next number = the largest number in the ledger · `docs/archive/` · the commit bodies of every branch (`Ref:` written before the ledger, and those of side branches not merged yet) + 1: `{ rg -oIN 'DEF-[0-9]+' docs/ledger.md docs/archive/; git log --all --format=%B | rg -o 'DEF-[0-9]+'; } | sort -t- -k2 -n | tail -1` (the same for UX · REQ · SEC · DEBT).
+- A number once used is never reused. Next number: `node scripts/trunk.mjs ledger next <PREFIX>` (the largest number in the ledger · `docs/archive/` · the commit bodies of every branch, plus 1; `Ref:` written before the ledger and side branches not merged yet count too).
 - Row = current state + evidence pointer (commit sha · spec §) only. Do not append the fix history to the row — the history is in git log. A row is 300 characters or less, and the gate checks it.
-- Finished rows (`done` · `dropped`) move per bundle (release) to `docs/archive/ledger-closed-YYYY-MM.md`. The IDs stay the same, so `rg` finds them. Closed specs · plans and research move in the same commit (the docs table of `CLAUDE.md`).
+- Finished rows (`done` · `dropped`) move per bundle (release) to `docs/archive/ledger-closed-YYYY-MM.md`. The IDs stay the same, so `node scripts/trunk.mjs ledger next <PREFIX>` counts them. Closed specs · plans and research move in the same commit (the docs table of `CLAUDE.md`).
 
 ## Numbering
 - `DEF-n` defect: behavior differs from what is expected. Write the symptom, cause and evidence (how to reproduce · logs · commits).

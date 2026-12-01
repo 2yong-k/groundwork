@@ -1,0 +1,199 @@
+{
+  "tags": [
+    "groundwork--v0.1.2",
+    "groundwork--v1.0.0"
+  ],
+  "files": [
+    {
+      "template": "docs/runbook-trunk.md",
+      "project": "docs/runbooks/trunk.md",
+      "unit": null,
+      "sha256": [
+        "6f493ea44da975eaa92aa1e19a329698361197052b98a59eeb7ae53981d618d4"
+      ],
+      "header": "# Side branch · merge · milestone runbook\n"
+    },
+    {
+      "template": "gates/baseline.sh",
+      "project": "scripts/baseline.sh",
+      "unit": null,
+      "sha256": [
+        "860d2e5cd2d1925b83dd7637de980fc2d6de87df51c5abf142611077ed6f6282"
+      ],
+      "header": "#!/usr/bin/env bash\n# Usage: baseline.sh <gate> [--key <ERE>] [--write] -- <command> [args...]"
+    },
+    {
+      "template": "gates/build-tokens.mjs",
+      "project": "scripts/build-tokens.mjs",
+      "unit": null,
+      "sha256": [
+        "a88102a49885141a74fe5cd31ed8df2f3c8d682b6818573c8222126345755c13"
+      ],
+      "header": "#!/usr/bin/env node\n// design/tokens.json -> tokens.css (+ optional theme.ts for React Native). Node stdlib only."
+    },
+    {
+      "template": "gates/check-banned.sh",
+      "project": "scripts/check-banned.sh",
+      "unit": null,
+      "sha256": [
+        "1d640454230a37e2cf5446f8b91912892f549cba2414c58eb13002d8b86d72fd"
+      ],
+      "header": "#!/usr/bin/env bash\n# Usage: check-banned.sh <patterns.txt> <dir>..."
+    },
+    {
+      "template": "gates/check-contrast.mjs",
+      "project": "scripts/check-contrast.mjs",
+      "unit": null,
+      "sha256": [
+        "0678460576894fc600ad787a66303ab74c411d59bbf526de20b608f83a6083b0"
+      ],
+      "header": "#!/usr/bin/env node\n// Contrast gate: checks every [fg, bg, min] token pair in both themes. Node stdlib only."
+    },
+    {
+      "template": "gates/check-docs.sh",
+      "project": "scripts/check-docs.sh",
+      "unit": null,
+      "sha256": [
+        "3f86c72efa16fcf5e13dde2b588b803480b30582b455b028bbe2a2571f741190"
+      ],
+      "header": "#!/usr/bin/env bash\n# Usage: check-docs.sh [docs dir, default docs]"
+    },
+    {
+      "template": "gates/heavy.sh",
+      "project": "scripts/heavy.sh",
+      "unit": null,
+      "sha256": [
+        "0ce91f89701dc479c17339f08813cc215902f8af032dc6872283b1e289f1d174"
+      ],
+      "header": "#!/usr/bin/env bash\n# Usage: heavy.sh <need-GB> <command> [args...]"
+    },
+    {
+      "template": "gates/lib/color.mjs",
+      "project": "scripts/lib/color.mjs",
+      "unit": null,
+      "sha256": [
+        "a40bd21fe534a0c0c52de461d024e9479ff91af28adef167071b406ec9c30d27"
+      ],
+      "header": "// Color parsing and WCAG 2 contrast. Node stdlib only.\n// parseColor returns sRGB channels in 0..1 plus alpha. Out-of-gamut values are clamped."
+    },
+    {
+      "template": "gates/lib/trunk/core.sh",
+      "project": "scripts/lib/trunk/core.sh",
+      "unit": "trunk",
+      "sha256": [
+        "63ae6a03833be10e6457fb5cb9ca5863a18b3c9e2ec7a1de04e56bfda47e6cf6",
+        "57a88149a417d4a930ac562d44f82cf934ec9b72b810e7f11b4b3b132dc4c5d1"
+      ],
+      "header": "# Shared checks of trunk.sh, sourced by it: the root, mode and repos, the refusals, the lock, plan heads, the"
+    },
+    {
+      "template": "gates/lib/trunk/integrate.sh",
+      "project": "scripts/lib/trunk/integrate.sh",
+      "unit": "trunk",
+      "sha256": [
+        "f1c32d62d8ff9bd267cb67644f50d72f570937200b0a115718c3b60d80ea49ad"
+      ],
+      "header": "# trunk.sh merge, steps 3, 4 and 7, sourced by trunk.sh: the temp placement of the repos, each"
+    },
+    {
+      "template": "gates/lib/trunk/map.html",
+      "project": "scripts/lib/trunk/map.html",
+      "unit": "trunk",
+      "sha256": [
+        "ae7cb49d92047839349da850058e4d22c29ccb3925f67d75ce2adfd2016fb451"
+      ],
+      "header": "<!doctype html>\n<html lang=\"en\">"
+    },
+    {
+      "template": "gates/lib/trunk/map.sh",
+      "project": "scripts/lib/trunk/map.sh",
+      "unit": "trunk",
+      "sha256": [
+        "b6bba38057c417891dde191dfab250c049ff63c85975d0f6111c835d442a2a31"
+      ],
+      "header": "# The trunk map of trunk.sh, sourced by it: the short view (no argument), status, and the HTML page (map)."
+    },
+    {
+      "template": "gates/lib/trunk/merge.sh",
+      "project": "scripts/lib/trunk/merge.sh",
+      "unit": "trunk",
+      "sha256": [
+        "461bcd9292aaef95d59c4b03362771fec4920457d9d0502ff696064ee7b5196d"
+      ],
+      "header": "# trunk.sh merge <name> [--partial], sourced by trunk.sh: steps 1, 2, 5, 6 and 8, the merge record and"
+    },
+    {
+      "template": "gates/lib/trunk/open.sh",
+      "project": "scripts/lib/trunk/open.sh",
+      "unit": "trunk",
+      "sha256": [
+        "815a205eeeaa6de9119b5848ccf69776fca79a2b7d65d0c194db482385a3b1b8"
+      ],
+      "header": "# trunk.sh open <name> and its entry screen, sourced by trunk.sh. Every repo is judged"
+    },
+    {
+      "template": "gates/lib/trunk/scan.sh",
+      "project": "scripts/lib/trunk/scan.sh",
+      "unit": "trunk",
+      "sha256": [
+        "08d067296c8f0b8f7de6d420476b4e71dd4b2efe3723ad647ed564f53c8a205f"
+      ],
+      "header": "# Scans of trunk.sh, sourced by it: every side branch with its class, mark, milestone, left-out count and flags,"
+    },
+    {
+      "template": "gates/lib/trunk/tidy.sh",
+      "project": "scripts/lib/trunk/tidy.sh",
+      "unit": "trunk",
+      "sha256": [
+        "8f1e0a260dff64f1c66d59b7475703271b13f218e5e19a60cf7595f7559f7c8d"
+      ],
+      "header": "# trunk.sh tidy: removes the side branches whose plan is closed, whose commits are all on main and"
+    },
+    {
+      "template": "gates/pre-commit",
+      "project": ".githooks/pre-commit",
+      "unit": null,
+      "sha256": [
+        "4b4a45aef7fb52d60d4584862b4f7176315d0af63f3e4271483274cebedf1380"
+      ],
+      "header": "#!/bin/sh\n# Pre-commit secret scan (B2): stops a secret before it reaches git history; CI scans again."
+    },
+    {
+      "template": "gates/pre-commit-umbrella",
+      "project": ".githooks/pre-commit",
+      "unit": null,
+      "sha256": [
+        "0ed3abf659b8a9f68a7f7aa3a7f6b6615b77b83df2206cf220cecb85ce12cfef"
+      ],
+      "header": "#!/bin/sh\n# Pre-commit hook of an umbrella: its docs-only git has no CI, so the secret scan, the docs gate and the"
+    },
+    {
+      "template": "gates/rg-none.sh",
+      "project": "scripts/rg-none.sh",
+      "unit": null,
+      "sha256": [
+        "e34cffd2fa7087a8a10e81987d9043c19ef14f78c7d2e4859bff1c9e1bd59fc4"
+      ],
+      "header": "#!/usr/bin/env bash\n# Usage: rg-none.sh <rg arguments>..."
+    },
+    {
+      "template": "gates/sync-tokens.sh",
+      "project": "scripts/sync-tokens.sh",
+      "unit": null,
+      "sha256": [
+        "ce6515c84d40c67bffebd83f5de8acb59a72aee462ae6a9527cf42cfda22ee10"
+      ],
+      "header": "#!/usr/bin/env bash\n# Usage: sync-tokens.sh <source tokens.json> <dest repo>"
+    },
+    {
+      "template": "gates/trunk.sh",
+      "project": "scripts/trunk.sh",
+      "unit": "trunk",
+      "sha256": [
+        "fcf42b428b28989a82df8a1572787c2f522dd74cba24b5a01e8322b60c3ce89b",
+        "afd90858ccd966ba0f62aaf8f1987022e8fe107543cdae00d872de30f498b186"
+      ],
+      "header": "#!/usr/bin/env bash\n# Usage: trunk.sh [status|map|open <name>|merge <name> [--partial]|tidy|help]"
+    }
+  ]
+}

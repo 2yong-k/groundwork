@@ -17,7 +17,7 @@ The procedure for shipping a native app to Google Play and the App Store. The ap
 1. Confirm the minimum supported version and the server API compatibility: {{min_supported_version_rule}}.
 2. Bump the display version (semver). EAS bumps the build number automatically.
 3. Store policy check: in-app account deletion · Sign in with Apple if there is external social login · in-app purchase for digital goods payments · privacy labels (App Store privacy, Play data safety) up to date.
-4. Store asset check: icons · screenshots · descriptions · release notes.
+4. Store asset check: icons · screenshots · descriptions · release notes. Store search text (name, subtitle or short description, keywords) and screenshot order follow the groundwork:seo skill's ASO.md.
 5. Confirm that no secret value went into the app bundle.
 6. (user-money actions) If the build opens real money, finish turning OTA off or code signing in 'OTA updates' below, and change the OTA line of ② in `docs/runbooks/security-levels.md` to `done`. Keep this line only in apps with user-money actions.
 7. Before the first Play release, finish a closed test in which 12 testers took part continuously for 14 days, then apply for production access. Keep this line only in personal Play accounts created after 2023-11-13.
@@ -36,9 +36,9 @@ The procedure for shipping a native app to Google Play and the App Store. The ap
 - (user-money actions) Before the production build that opens real money (required before checkpoint 3), do one of the two. Keep this line only in apps with user-money actions.
   - Off: `updates.enabled: false` for production only, in `app.config.ts`. That build has no rollback above, so it is fixed with an emergency store build.
   - Code signing (EAS Production plan or higher):
-    1. Make the key: `pnpm exec expo-updates codesigning:generate --key-output-directory <path outside the repo> --certificate-output-directory certs --certificate-validity-duration-years 10 --certificate-common-name "<organization name>"`. Commit only the certificate (`certs/certificate.pem`), and keep the private key outside CI.
+    1. Make the key: `pnpm exec expo-updates codesigning:generate --key-output-directory "<path outside the repo>" --certificate-output-directory certs --certificate-validity-duration-years 10 --certificate-common-name "<organization name>"`. Commit only the certificate (`certs/certificate.pem`), and keep the private key outside CI. Keep the key inside your home or profile folder, not on a shared drive or under `/mnt/c` (world-readable there).
     2. Put `codeSigningCertificate: "./certs/certificate.pem"` and `codeSigningMetadata: { keyid: "main", alg: "rsa-v1_5-sha256" }` in the production `updates` of `app.config.ts`. Without these values the app does not check signatures.
-    3. A person publishes with `pnpm exec eas update --private-key-path <path>`.
+    3. A person publishes with `pnpm exec eas update --private-key-path "<path>"`.
     4. Confirm that an internal distribution build with the certificate in it does not apply an update published with the certificate settings removed.
   - Either way, the setting goes into the binary and takes effect from the next store build. Builds shipped before that are pushed out by raising the minimum supported version.
 

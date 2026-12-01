@@ -1,0 +1,5 @@
+{
+  "check": [
+    { "name": "docs", "run": ["node", "scripts/check-docs.mjs"] }
+  ]
+}

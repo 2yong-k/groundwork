@@ -5,7 +5,7 @@ Date: YYYY-MM-DD
 The order for shipping to prod, checking what shipped, and rolling back when something goes wrong. What deploys automatically and what ships as a tag is set by ADR `release-model`. This document is the order that carries out that decision. **Never write secret values.**
 
 - Each step names who does it as `[you]` · `[agent]`. The agent does no push · prod deploy · prod commands · secret writes, only read checks, in-repo edits (tags included) · gates. Steps are written as "command → expected output", and if the output differs, stop. An irreversible step says so and carries 'when not to use it' (the rollback table and 'do not do' are in section 4).
-- When a step a person does has several commands, give it as a short guard script: `set -euo pipefail`, check the premises first (target sha · no tag · connected environment) and stop if they are off, and print the state before and after. A script that reaches prod refuses without a TTY, runs only once a set phrase is typed, and when it ends (failure · abort included) switches the tool connection back to a non-prod environment. Scripts live in the repo's `scripts/release/` and are committed (a temp folder is wiped on reboot).
+- When a step a person does has several commands, give it as a short guard script, a node file run as `node scripts/release/<name>.mjs` that runs each command as an argv array and stops at the first non-zero exit: check the premises first (target sha · no tag · connected environment) and stop if they are off, and print the state before and after. A script that reaches prod refuses without a TTY, runs only once a set phrase is typed, and when it ends (failure · abort included) switches the tool connection back to a non-prod environment. Scripts live in the repo's `scripts/release/` and are committed (a temp folder is wiped on reboot).
 - Before the first beta (`docs/runbooks/security-levels.md` checkpoint 1), short outages are fine: skip the zero-downtime steps (running side by side · draining · notices), but keep the security · money · rollback checks. Put them back once there are users.
 
 ## 1. Order
@@ -14,7 +14,7 @@ The order for shipping to prod, checking what shipped, and rolling back when som
 ## 2. Ship
 Method: {{tag_deploy}}.
 
-1. [agent] The session goes first: settle the commit to ship as a 40-character sha — the commit staging runs (staging's `/health` `commit`), or with no staging, the main commit whose gate is green. After `git fetch`, check whether `origin/main` is that sha; if not, tell you that the commits after it are not in this release. Look at the migrations · environment keys changed since the last tag (`git diff --stat <last tag> <sha> -- <migrations folder> .env.example`). If there are any, show the order of sections 1 · 6 first. Also look for date · season constants baked into the code (e.g. `rg -nw '20[0-9]{2}' <source folder>`, excluding tests · generated files). If dates · seasons already past are left, show them to you.
+1. [agent] The session goes first: settle the commit to ship as a 40-character sha — the commit staging runs (staging's `/health` `commit`), or with no staging, the main commit whose gate is green. After `git fetch`, check whether `origin/main` is that sha; if not, tell you that the commits after it are not in this release. Look at the migrations · environment keys changed since the last tag (`git diff --stat <last tag> <sha> -- <migrations folder> .env.example`). If there are any, show the order of sections 1 · 6 first. Also look for date · season constants baked into the code (e.g. `git grep -n -w -E "20[0-9]{2}" -- <source folder>`, excluding tests · generated files). If dates · seasons already past are left, show them to you.
 2. [agent] When you say to tag it, tag that sha: `git tag -a vX.Y.Z <sha> -m "…"`. Never delete or remake a version tag that already exists — if something needs fixing, it is a new version.
 3. [you] Push the tag (`git push origin vX.Y.Z`), start the prod deploy by the method above and watch it to the end. If it fails, section 4.
 
@@ -23,6 +23,7 @@ Method: {{tag_deploy}}.
 - The running commit equals the tag's sha: for a server, `commit` of `GET /health`; for a web UI only, `commit` of the deployed `version.json`; otherwise the commit in the deploy record (apply log · deploy transaction).
 - The startup log has no errors, and the error count after the deploy (5xx · job failures) has not grown compared with before it.
 - (server that warms up at startup) Treat the rollout as finished when `ready` of `GET /health` is `true` — requests before that hit cold instances. Keep this line only in servers that warm up heavy initialization at startup.
+- (public search) Before the first public deploy and after it, run the groundwork:seo launch checklist. Keep this line only in projects with the search-visibility ADR.
 - If `commit` is `dev`, the deploy build did not put the sha in — do not roll back; fix section 7.
 - If anything is off, recommend section 4 to you. If everything matches, do the release-time docs tidy (closed specs · plans to `docs/archive/`, checking the `CLAUDE.md` Mistakes log lines) in one commit.
 
@@ -51,7 +52,7 @@ Do not use — old releases that read a deleted secret · environment key · ext
 3. [agent · you] Do section 2 steps 2–3 and section 3 with a new version.
 4. [agent] On main, merge that branch (no rebase) and remove the worktree.
 
-(P8) This branch is an exception to the trunk runbook — it must branch from the prod tag, so it does not use `trunk.sh open` · `merge`. After merging, look at the map with `bash scripts/trunk.sh` at the root. Keep this line only in P8 projects.
+(P8) This branch is an exception to the trunk runbook — it must branch from the prod tag, so it does not use `node scripts/trunk.mjs open` · `merge`. After merging, look at the map with `node scripts/trunk.mjs` at the root. Keep this line only in P8 projects.
 
 ## 6. Secret · environment key order
 - Add: put the key in the secret store first, then deploy the version that reads it.
@@ -70,7 +71,7 @@ Do not use — old releases that read a deleted secret · environment key · ext
 
 ## 8. Daily check (after launch)
 A check that sees quiet degradation (retries · partial outages · memory growth · changes in provider behavior) before users do, once there are users. Build and schedule it before the first beta (security checkpoint 1).
-- Bundle the queries into one numbered script (`scripts/daily-check.sh`, its argument the start of the UTC day, read-only credentials only). Pinning the date looks at the same window every day. Schedules are tied to the session and vanish when it ends, so write the time and command in section 2 of the handoff; a new session checks the schedule list first and re-arms it if it is missing.
+- Bundle the queries into one numbered script (`scripts/daily-check.mjs`, run as `node scripts/daily-check.mjs <YYYY-MM-DD>` with the UTC day, today from `new Date().toISOString()` when none is given; read-only credentials only). Pinning the date looks at the same window every day. Schedules are tied to the session and vanish when it ends, so write the time and command in section 2 of the handoff; a new session checks the schedule list first and re-arms it if it is missing.
 - Find the query commands in the platform docs and fill them in. If unknown, `tbd — set before checkpoint 1`.
 
 | # | Query | Command | If not 0 |
@@ -81,6 +82,7 @@ A check that sees quiet degradation (retries · partial outages · memory growth
 | 4 | 1-minute max of memory · response time; for memory also the daily max of the 7 days before | tbd — set before checkpoint 1 | Alert when it passes the threshold below. Below it, a daily memory max that rose 3 days in a row while number 3 did not is a leak suspect: move it to the ledger with a number, and do not raise the limit for it |
 | 5 | Log volume · first · last time of the checked window | tbd — set before checkpoint 1 | If the window is empty, the 0s above are no verdict |
 
+- (public search) Production sends no noindex, robots.txt and the sitemap answer 200, and the webmaster tools show no new manual action or security issue; else the groundwork:seo skill's indexing file. Keep this line only in projects with the search-visibility ADR.
 - **When you report 0, give number 5 with it.** A 0 from an empty log, or from only the first page, is not health. Judge 0 with an aggregate query or JSON output; text output is taken to show only the first page and is not used.
 - **Resource alert threshold:** write at what % of the limit, as a 1-minute max, to alert. Also write the conditions for raising the limit (that window comes up often · it was killed for lack of memory · a growth after a change was measured), and do not raise it otherwise.
 - **Results log:** at each check, write the date and the count per number as one line on the 'ongoing' line of handoff section 2, add an explanation to a non-zero count (e.g. how many were one external outage in which window), and add a removal condition to a watched line (delete the line if 0 through a given day). So the same alert is not investigated from scratch again. When it passes the threshold, move it to the ledger with a number.

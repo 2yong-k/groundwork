@@ -1,11 +1,10 @@
-#!/usr/bin/env node
 // design/tokens.json -> tokens.css (+ optional theme.ts for React Native). Node stdlib only.
-// Usage: node build-tokens.mjs <tokens.json> --css <out.css> [--ts <out.ts>] [--check]
+// Usage: node scripts/build-tokens.mjs <tokens.json> --css <out.css> [--ts <out.ts>] [--check]
 // The CLI is the stage-3 lock gate: it lists every empty value and exits 1 without writing.
 // toCss/toTs stay tolerant of empty values so the blank template can still be rendered.
-import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { parseColor, toHex } from './lib/color.mjs';
+import { isMain, slash } from './lib/proc.mjs';
 
 // Flat [cssName, value] pairs for every group that is not theme-specific.
 function sharedVars(t) {
@@ -126,7 +125,7 @@ export function emptyPaths(t, prefix = '') {
   return out;
 }
 
-const USAGE = 'usage: build-tokens.mjs <tokens.json> --css <out.css> [--ts <out.ts>] [--check]';
+const USAGE = 'usage: node scripts/build-tokens.mjs <tokens.json> --css <out.css> [--ts <out.ts>] [--check]';
 
 function readOr(f) {
   try {
@@ -136,66 +135,71 @@ function readOr(f) {
   }
 }
 
-function usage() {
-  console.error(USAGE);
-  process.exit(2);
-}
-
-function main(argv) {
+// A flag's value must follow it and must not be another flag ("--css --ts x" is a usage error); null = usage error.
+function parseArgs(argv) {
   const [src, ...rest] = argv;
-  // A flag's value must follow it and must not be another flag ("--css --ts x" is a usage error).
   const flag = (name) => {
     const i = rest.indexOf(name);
     if (i === -1) return undefined;
     const v = rest[i + 1];
-    if (v === undefined || v.startsWith('--')) usage();
-    return v;
+    return v === undefined || v.startsWith('--') ? null : v;
   };
   const css = flag('--css');
   const ts = flag('--ts');
-  if (!src || src.startsWith('--') || !css) usage();
+  if (!src || src.startsWith('--') || !css || ts === null) return null;
+  return { src, css, ts, check: rest.includes('--check') };
+}
+
+// Returns the exit code: 0 ok, 1 bad input or stale output, 2 usage.
+export function main(argv) {
+  const args = parseArgs(argv);
+  if (args === null) {
+    console.error(USAGE);
+    return 2;
+  }
+  const { src, css, ts, check } = args;
   let tokens;
   try {
-    tokens = JSON.parse(readFileSync(src, 'utf8'));
+    // A Windows editor or PowerShell 5.1 writes a BOM; JSON.parse refuses it.
+    tokens = JSON.parse(readFileSync(src, 'utf8').replace(/^\uFEFF/, ''));
   } catch (err) {
-    console.error(`cannot read ${src}: ${err.message}`);
-    process.exit(1);
+    console.error(`cannot read ${slash(src)}: ${err.message}`);
+    return 1;
   }
   const empty = emptyPaths(tokens);
   if (empty.length) {
-    console.error(`${src}: ${empty.length} empty value(s); fill them or delete keys the project does not use:`);
+    console.error(`${slash(src)}: ${empty.length} empty value(s); fill them or delete keys the project does not use:`);
     for (const p of empty) console.error(`  ${p}`);
-    process.exit(1);
+    return 1;
   }
   try {
     // Render both before writing either, so a bad value leaves no half-written output.
     const cssOut = toCss(tokens);
     const tsOut = ts ? toTs(tokens) : null;
-    if (rest.includes('--check')) {
+    if (check) {
       // The gate form: the contrast check reads tokens.json, so what ships must equal what it would generate.
-      const stale = [[css, cssOut], [ts, tsOut]].filter(([f, out]) => f && readOr(f) !== out).map(([f]) => f);
+      const stale = [[css, cssOut], [ts, tsOut]].filter(([f, out]) => f && readOr(f) !== out).map(([f]) => slash(f));
       if (stale.length) {
-        console.error(`stale or hand-edited: ${stale.join(' ')}; edit ${src} and run build-tokens.mjs without --check`);
-        process.exit(1);
+        console.error(`stale or hand-edited: ${stale.join(' ')}; edit ${slash(src)} and run build-tokens.mjs without --check`);
+        return 1;
       }
-      return;
+      console.log(`tokens: ${slash(css)}${ts ? `, ${slash(ts)}` : ''} match ${slash(src)}`);
+      return 0;
     }
     writeFileSync(css, cssOut);
     if (ts) writeFileSync(ts, tsOut);
+    return 0;
   } catch (err) {
     console.error(err.message);
-    process.exit(1);
+    return 1;
   }
 }
 
-// import.meta.url is the realpath, argv[1] may go through a symlink: compare realpaths.
-function isMain() {
-  const self = fileURLToPath(import.meta.url);
+if (isMain(import.meta.url)) {
   try {
-    return realpathSync(process.argv[1]) === self;
-  } catch {
-    return process.argv[1] === self;
+    process.exitCode = main(process.argv.slice(2));
+  } catch (e) {
+    process.stderr.write(`${(e && e.stack) || String(e)}\n`);
+    process.exitCode = 2;
   }
 }
-
-if (isMain()) main(process.argv.slice(2));

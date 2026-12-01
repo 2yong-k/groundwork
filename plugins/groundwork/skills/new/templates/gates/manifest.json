@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "bundles": {
+    "check": [
+      {
+        "from": "gates/lib/proc.mjs",
+        "to": "scripts/lib/proc.mjs"
+      },
+      {
+        "from": "gates/lib/text.mjs",
+        "to": "scripts/lib/text.mjs"
+      },
+      {
+        "from": "gates/hooks.mjs",
+        "to": "scripts/hooks.mjs"
+      },
+      {
+        "from": "gates/check.mjs",
+        "to": "scripts/check.mjs"
+      },
+      {
+        "from": "gates/check.json",
+        "to": "scripts/check.json"
+      },
+      {
+        "from": "gates/lib/check-run.mjs",
+        "to": "scripts/lib/check-run.mjs"
+      }
+    ],
+    "check-docs": [
+      {
+        "from": "gates/lib/proc.mjs",
+        "to": "scripts/lib/proc.mjs"
+      },
+      {
+        "from": "gates/lib/text.mjs",
+        "to": "scripts/lib/text.mjs"
+      },
+      {
+        "from": "gates/check-docs.mjs",
+        "to": "scripts/check-docs.mjs"
+      }
+    ],
+    "rg-none": [
+      {
+        "from": "gates/lib/proc.mjs",
+        "to": "scripts/lib/proc.mjs"
+      },
+      {
+        "from": "gates/rg-none.mjs",
+        "to": "scripts/rg-none.mjs"
+      }
+    ],
+    "check-banned": [
+      {
+        "from": "gates/lib/proc.mjs",
+        "to": "scripts/lib/proc.mjs"
+      },
+      {
+        "from": "gates/lib/text.mjs",
+        "to": "scripts/lib/text.mjs"
+      },
+      {
+        "from": "gates/check-banned.mjs",
+        "to": "scripts/check-banned.mjs"
+      },
+      {
+        "from": "gates/banned-patterns.txt",
+        "to": "scripts/banned-patterns.txt"
+      }
+    ],
+    "ui-tokens": [
+      {
+        "from": "gates/lib/proc.mjs",
+        "to": "scripts/lib/proc.mjs"
+      },
+      {
+        "from": "gates/build-tokens.mjs",
+        "to": "scripts/build-tokens.mjs"
+      },
+      {
+        "from": "gates/check-contrast.mjs",
+        "to": "scripts/check-contrast.mjs"
+      },
+      {
+        "from": "gates/lib/color.mjs",
+        "to": "scripts/lib/color.mjs"
+      }
+    ],
+    "baseline": [
+      {
+        "from": "gates/lib/proc.mjs",
+        "to": "scripts/lib/proc.mjs"
+      },
+      {
+        "from": "gates/lib/text.mjs",
+        "to": "scripts/lib/text.mjs"
+      },
+      {
+        "from": "gates/baseline.mjs",
+        "to": "scripts/baseline.mjs"
+      }
+    ],
+    "heavy": [
+      {
+        "from": "gates/lib/proc.mjs",
+        "to": "scripts/lib/proc.mjs"
+      },
+      {
+        "from": "gates/heavy.mjs",
+        "to": "scripts/heavy.mjs"
+      }
+    ],
+    "trunk": [
+      {
+        "from": "gates/lib/proc.mjs",
+        "to": "scripts/lib/proc.mjs"
+      },
+      {
+        "from": "gates/lib/text.mjs",
+        "to": "scripts/lib/text.mjs"
+      },
+      {
+        "from": "gates/check-docs.mjs",
+        "to": "scripts/check-docs.mjs"
+      },
+      {
+        "from": "gates/trunk.mjs",
+        "to": "scripts/trunk.mjs"
+      },
+      {
+        "from": "gates/lib/trunk/paths.mjs",
+        "to": "scripts/lib/trunk/paths.mjs"
+      },
+      {
+        "from": "gates/lib/trunk/io.mjs",
+        "to": "scripts/lib/trunk/io.mjs"
+      },
+      {
+        "from": "gates/lib/trunk/git.mjs",
+        "to": "scripts/lib/trunk/git.mjs"
+      },
+      {
+        "from": "gates/lib/trunk/spawn.mjs",
+        "to": "scripts/lib/trunk/spawn.mjs"
+      },
+      {
+        "from": "gates/lib/trunk/lock.mjs",
+        "to": "scripts/lib/trunk/lock.mjs"
+      },
+      {
+        "from": "gates/lib/trunk/core.mjs",
+        "to": "scripts/lib/trunk/core.mjs"
+      },
+      {
+        "from": "gates/lib/trunk/scan.mjs",
+        "to": "scripts/lib/trunk/scan.mjs"
+      },
+      {
+        "from": "gates/lib/trunk/tidy.mjs",
+        "to": "scripts/lib/trunk/tidy.mjs"
+      },
+      {
+        "from": "gates/lib/trunk/map.mjs",
+        "to": "scripts/lib/trunk/map.mjs"
+      },
+      {
+        "from": "gates/lib/trunk/map.html",
+        "to": "scripts/lib/trunk/map.html"
+      },
+      {
+        "from": "gates/lib/trunk/open.mjs",
+        "to": "scripts/lib/trunk/open.mjs"
+      },
+      {
+        "from": "gates/lib/trunk/integrate.mjs",
+        "to": "scripts/lib/trunk/integrate.mjs"
+      },
+      {
+        "from": "gates/lib/trunk/merge.mjs",
+        "to": "scripts/lib/trunk/merge.mjs"
+      }
+    ],
+    "sync-tokens": [
+      {
+        "from": "gates/lib/proc.mjs",
+        "to": "scripts/lib/proc.mjs"
+      },
+      {
+        "from": "gates/sync-tokens.mjs",
+        "to": "scripts/sync-tokens.mjs"
+      }
+    ],
+    "secret": [
+      {
+        "from": "gates/lib/proc.mjs",
+        "to": "scripts/lib/proc.mjs"
+      },
+      {
+        "from": "gates/secret.mjs",
+        "to": "scripts/secret.mjs"
+      }
+    ],
+    "hook": [
+      {
+        "from": "gates/lib/proc.mjs",
+        "to": "scripts/lib/proc.mjs"
+      },
+      {
+        "from": "gates/hooks.mjs",
+        "to": "scripts/hooks.mjs"
+      },
+      {
+        "from": "gates/pre-commit",
+        "to": ".githooks/pre-commit"
+      }
+    ],
+    "hook-umbrella": [
+      {
+        "from": "gates/lib/proc.mjs",
+        "to": "scripts/lib/proc.mjs"
+      },
+      {
+        "from": "gates/lib/text.mjs",
+        "to": "scripts/lib/text.mjs"
+      },
+      {
+        "from": "gates/hooks.mjs",
+        "to": "scripts/hooks.mjs"
+      },
+      {
+        "from": "gates/check-docs.mjs",
+        "to": "scripts/check-docs.mjs"
+      },
+      {
+        "from": "gates/pre-commit-umbrella",
+        "to": ".githooks/pre-commit"
+      }
+    ],
+    "gitleaks-config": [
+      {
+        "from": "gates/gitleaks.toml",
+        "to": ".gitleaks.toml"
+      }
+    ],
+    "a11y-spec": [
+      {
+        "from": "gates/a11y.spec.ts",
+        "to": "e2e/a11y.spec.ts"
+      }
+    ],
+    "seo-spec": [
+      {
+        "from": "gates/seo.spec.ts",
+        "to": "e2e/seo.spec.ts"
+      },
+      {
+        "from": "gates/seo-site.ts",
+        "to": "src/seo/site.ts"
+      }
+    ],
+    "secrets-workflow": [
+      {
+        "from": "gates/secrets.yml",
+        "to": ".github/workflows/secrets.yml"
+      }
+    ],
+    "gitattributes": [
+      {
+        "from": "gitattributes",
+        "to": ".gitattributes"
+      }
+    ]
+  },
+  "legacy": {
+    "gates/baseline.sh": "baseline",
+    "gates/build-tokens.mjs": "ui-tokens",
+    "gates/check-banned.sh": "check-banned",
+    "gates/check-contrast.mjs": "ui-tokens",
+    "gates/check-docs.sh": "check-docs",
+    "gates/heavy.sh": "heavy",
+    "gates/lib/color.mjs": "ui-tokens",
+    "gates/lib/trunk/core.sh": "trunk",
+    "gates/lib/trunk/integrate.sh": "trunk",
+    "gates/lib/trunk/map.html": "trunk",
+    "gates/lib/trunk/map.sh": "trunk",
+    "gates/lib/trunk/merge.sh": "trunk",
+    "gates/lib/trunk/open.sh": "trunk",
+    "gates/lib/trunk/scan.sh": "trunk",
+    "gates/lib/trunk/tidy.sh": "trunk",
+    "gates/pre-commit": "hook",
+    "gates/pre-commit-umbrella": "hook-umbrella",
+    "gates/rg-none.sh": "rg-none",
+    "gates/sync-tokens.sh": "sync-tokens",
+    "gates/trunk.sh": "trunk"
+  },
+  "spawns": {
+    "gates/baseline.mjs": [
+      "git"
+    ],
+    "gates/check-banned.mjs": [
+      "rg"
+    ],
+    "gates/check-docs.mjs": [
+      "git"
+    ],
+    "gates/heavy.mjs": [
+      "vm_stat"
+    ],
+    "gates/hooks.mjs": [
+      "git"
+    ],
+    "gates/rg-none.mjs": [
+      "rg"
+    ],
+    "gates/trunk.mjs": [
+      "git"
+    ]
+  },
+  "floors": {
+    "node": "22.0.0",
+    "git": "2.25.0",
+    "gitleaks": "8.19.0",
+    "rg": "pcre2"
+  }
+}

@@ -1,0 +1,19 @@
+# Text is LF in git and in every checkout on every OS (core.autocrlf does not apply); .bat and .cmd check out CRLF for cmd.exe.
+* text=auto eol=lf
+.githooks/* text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.gz binary
+# Byte-exact fixtures (for example a signed webhook body, P3): add a line `<fixture folder>/** -text`.

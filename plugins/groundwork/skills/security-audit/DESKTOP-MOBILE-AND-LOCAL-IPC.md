@@ -41,7 +41,7 @@ Remote content can read app-local files, privileged custom schemes, or internal 
 ## Local IPC and exported-component attack classes (subagent_type: `general`)
 
 **IPC peer-authentication gaps**
-Unix sockets, named pipes, XPC, Binder, D-Bus, native messaging, RPC, shared memory, or loopback listeners accept a lower-trust peer without checking OS credentials, code identity, sandbox token, or channel ownership. Require a meaningful method or disclosure behind the channel.
+Unix sockets, named pipes, XPC, Binder, D-Bus, native messaging, RPC, shared memory, or loopback listeners accept a lower-trust peer without checking OS credentials, code identity, sandbox token, or channel ownership. Require a meaningful method or disclosure behind the channel. Pick these channel kinds from the platforms the target runs on, as `ATTACK-CLASSES.md` picks classes by application type, not from the host running the audit.
 
 **Claimed principal versus channel identity**
 The authenticated process/channel belongs to one app or user, but request fields select another user, tenant, profile, or capability. Bind each method and resource to the peer credential rather than a caller-declared identifier.

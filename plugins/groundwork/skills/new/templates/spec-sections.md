@@ -77,6 +77,12 @@ For each module that is on, the spec must have the sections below. When calling 
 - (contract) Role table and pause procedure.
 - (user-money actions) Step-up gate and sponsorship policy · value ranges · signing request format · list of external code on the page origin (for a native app, external SDKs bundled into the app).
 
+## P10 — Search visibility
+- Page types table: type · URL pattern · sample path · missing-record sample · indexed or noindex · checked in e2e (no when the sample needs the database) · target query and intent · structured data types · app-link path (native only). The route registry is written from it; the query and intent columns are filled with the groundwork:seo skill.
+- Data-made pages: the publish rule (the groundwork:seo skill's CONTENT.md, section `Publish rule for data-made pages`) and the URL registry (pattern · data source · count · which pass).
+- Engines and measurement: engines per service language and verification, the sitemap plan, conversion events and where they are counted.
+- AI crawlers: the answer to question 4 and the date of the next yearly re-check.
+
 ## Native app — version · compatibility rules
 - Display version and build number rules, minimum supported version, forced update conditions.
 - API backward-compatibility period and version notation. OTA runtime version policy.

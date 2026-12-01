@@ -87,4 +87,4 @@ Settle the following as one set at the stage 3 lock and keep it in one place. Ap
 
 ## Accessibility
 - Body contrast 4.5:1 or more · input borders (`--line-strong`) 3:1 or more (`check-contrast.mjs` checks both themes), focus ring always visible, touch targets 44px, mobile side gutter `--gutter` 16px, no horizontal scroll.
-- Web: when adding a screen, add it to `ROUTES` of `e2e/a11y.spec.ts` too. `pnpm e2e` checks axe (WCAG rules) and the Tab focus ring at the default size and at phone width (390px). axe catches only part of it, so the rules of this section stand as they are.
+- Web: when adding a screen, add it to `ROUTES` of `e2e/a11y.spec.ts` too. `node scripts/check.mjs e2e` checks axe (WCAG rules) and the Tab focus ring at the default size and at phone width (390px). axe catches only part of it, so the rules of this section stand as they are.

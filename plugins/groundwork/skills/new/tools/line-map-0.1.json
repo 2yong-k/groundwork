@@ -1,0 +1,338 @@
+[
+  {
+    "source": "templates/CLAUDE.umbrella.md.tmpl",
+    "old": "- The commit hook (`.githooks/pre-commit`) runs the docs gate. A new clone runs `git config core.hooksPath .githooks` again.",
+    "new": [],
+    "why": "A new clone no longer wires the hook path by hand: the Hooks line of the shared conventions has the session run the node hook installer."
+  },
+  {
+    "source": "templates/CLAUDE.umbrella.md.tmpl",
+    "old": "- Design (UI repos): values only from the variables generated from `design/tokens.json` (`tokens.css` · `theme.ts`). The source is the `design/tokens.json` of one UI repo; other UI repos copy it with `sync-tokens.sh`. Rules: `docs/design/DESIGN.md`.",
+    "new": [
+      "- Design (UI repos): values only from the variables generated from `design/tokens.json` (`tokens.css` · `theme.ts`). The source is the `design/tokens.json` of one UI repo; other UI repos copy it with `node scripts/sync-tokens.mjs`. Rules: `docs/design/DESIGN.md`."
+    ],
+    "why": "The token copy between UI repos is the node script now, named with its node command."
+  },
+  {
+    "source": "templates/adr/shared-contracts-and-brand.md",
+    "old": "  - Umbrella (several repos): the front-end repo's `design/tokens.json` is the source, and the other repos copy it with `scripts/sync-tokens.sh`. Each repo's gate compares the source hash and fails if it differs (no registry · git dependency).",
+    "new": [
+      "  - Umbrella (several repos): the front-end repo's `design/tokens.json` is the source, and the other repos copy it with `node scripts/sync-tokens.mjs`. Each repo's gate compares the source hash and fails if it differs (no registry · git dependency)."
+    ],
+    "why": "The token copy between repos is the node script now, named with its node command."
+  },
+  {
+    "source": "templates/docs/handoff.md",
+    "old": "<!-- Only what is not in the ledger, as [short name] one-line summary → owner doc §. Open ledger rows are not copied here; get them with rg '^\\| [A-Z]+-[0-9]+ .*\\| (open|active|verifying|on hold)[^|]*\\|$' docs/ledger.md. Do not point at an earlier version (no \"the rest is in handoff N\"). Parallel sessions write only in the plan head's `Resume at`; one main session merges them into this document. -->",
+    "new": [
+      "<!-- Only what is not in the ledger, as [short name] one-line summary → owner doc §. Open ledger rows are not copied here; get them with `node scripts/trunk.mjs ledger`. Do not point at an earlier version (no \"the rest is in handoff N\"). Parallel sessions write only in the plan head's `Resume at`; one main session merges them into this document. -->"
+    ],
+    "why": "The open ledger rows come from the ledger command of the trunk script instead of a typed ripgrep pattern."
+  },
+  {
+    "source": "templates/docs/ledger.md",
+    "old": "A table that numbers defects · UX · requests · security · debt. **Do not write the current situation here** — what to do now goes in the handoff (`docs/plans/handoff.md`). Get the open rows with `rg '^\\| [A-Z]+-[0-9]+ .*\\| (open|active|verifying|on hold)[^|]*\\|$' docs/ledger.md`, and do not copy them into the handoff.",
+    "new": [
+      "A table that numbers defects · UX · requests · security · debt. **Do not write the current situation here** — what to do now goes in the handoff (`docs/plans/handoff.md`). Get the open rows with `node scripts/trunk.mjs ledger`, and do not copy them into the handoff."
+    ],
+    "why": "The open ledger rows come from the ledger command of the trunk script instead of a typed ripgrep pattern."
+  },
+  {
+    "source": "templates/docs/ledger.md",
+    "old": "- A number once used is never reused. Next number = the largest number in the ledger · `docs/archive/` · the commit bodies of every branch (`Ref:` written before the ledger, and those of side branches not merged yet) + 1: `{ rg -oIN 'DEF-[0-9]+' docs/ledger.md docs/archive/; git log --all --format=%B | rg -o 'DEF-[0-9]+'; } | sort -t- -k2 -n | tail -1` (the same for UX · REQ · SEC · DEBT).",
+    "new": [
+      "- A number once used is never reused. Next number: `node scripts/trunk.mjs ledger next <PREFIX>` (the largest number in the ledger · `docs/archive/` · the commit bodies of every branch, plus 1; `Ref:` written before the ledger and side branches not merged yet count too)."
+    ],
+    "why": "The next ledger number comes from the trunk script instead of a typed pipeline of searches, a sort and a tail."
+  },
+  {
+    "source": "templates/docs/runbook-release.md",
+    "old": "1. [agent] The session goes first: settle the commit to ship as a 40-character sha — the commit staging runs (staging's `/health` `commit`), or with no staging, the main commit whose gate is green. After `git fetch`, check whether `origin/main` is that sha; if not, tell you that the commits after it are not in this release. Look at the migrations · environment keys changed since the last tag (`git diff --stat <last tag> <sha> -- <migrations folder> .env.example`). If there are any, show the order of sections 1 · 6 first. Also look for date · season constants baked into the code (e.g. `rg -nw '20[0-9]{2}' <source folder>`, excluding tests · generated files). If dates · seasons already past are left, show them to you.",
+    "new": [
+      "1. [agent] The session goes first: settle the commit to ship as a 40-character sha — the commit staging runs (staging's `/health` `commit`), or with no staging, the main commit whose gate is green. After `git fetch`, check whether `origin/main` is that sha; if not, tell you that the commits after it are not in this release. Look at the migrations · environment keys changed since the last tag (`git diff --stat <last tag> <sha> -- <migrations folder> .env.example`). If there are any, show the order of sections 1 · 6 first. Also look for date · season constants baked into the code (e.g. `git grep -n -w -E \"20[0-9]{2}\" -- <source folder>`, excluding tests · generated files). If dates · seasons already past are left, show them to you."
+    ],
+    "why": "The search for baked-in years uses git grep with double quotes, which every shell runs the same way."
+  },
+  {
+    "source": "templates/docs/runbook-release.md",
+    "old": "(P8) This branch is an exception to the trunk runbook — it must branch from the prod tag, so it does not use `trunk.sh open` · `merge`. After merging, look at the map with `bash scripts/trunk.sh` at the root. Keep this line only in P8 projects.",
+    "new": [
+      "(P8) This branch is an exception to the trunk runbook — it must branch from the prod tag, so it does not use `node scripts/trunk.mjs open` · `merge`. After merging, look at the map with `node scripts/trunk.mjs` at the root. Keep this line only in P8 projects."
+    ],
+    "why": "The hotfix note names the trunk commands in their node form."
+  },
+  {
+    "source": "templates/docs/runbook-release.md",
+    "old": "- Bundle the queries into one numbered script (`scripts/daily-check.sh`, its argument the start of the UTC day, read-only credentials only). Pinning the date looks at the same window every day. Schedules are tied to the session and vanish when it ends, so write the time and command in section 2 of the handoff; a new session checks the schedule list first and re-arms it if it is missing.",
+    "new": [
+      "- Bundle the queries into one numbered script (`scripts/daily-check.mjs`, run as `node scripts/daily-check.mjs <YYYY-MM-DD>` with the UTC day, today from `new Date().toISOString()` when none is given; read-only credentials only). Pinning the date looks at the same window every day. Schedules are tied to the session and vanish when it ends, so write the time and command in section 2 of the handoff; a new session checks the schedule list first and re-arms it if it is missing."
+    ],
+    "why": "The daily check is a node script run with the UTC day as its argument."
+  },
+  {
+    "source": "templates/docs/runbook-secret-rotation.md",
+    "old": "- Never put values in command arguments · chat · on screen (they stay in shell history and the conversation log). Take them with `read -rs v`, or with a script that reads the clipboard, puts the value in and clears it at once (macOS `pbpaste` → after putting it in, `pbcopy < /dev/null`). Pass them to tools on standard input (e.g. `printf %s \"$v\" | gh secret set NAME`).",
+    "new": [
+      "- Never put values in command arguments · chat · on screen (they stay in shell history and the conversation log). Let each tool ask for the value itself: `gh secret set NAME` with no value option prompts for it, `node scripts/secret.mjs` prompts without echo, and a platform's secret screen takes a paste. Clear the clipboard after each paste (on Windows also its history, Win+V)."
+    ],
+    "why": "Values are no longer read into a shell variable and piped to a tool: each tool asks for the value itself, which works the same in every shell."
+  },
+  {
+    "source": "templates/docs/runbook-secret-rotation.md",
+    "old": "- Check output is only format · length · HTTP code · version id and the first 8 characters of the hash (`printf %s \"$v\" | shasum -a 256 | cut -c1-8`). Whether two places hold the same value is also compared by these first characters.",
+    "new": [
+      "- Check output is only format · length · HTTP code · version id and the first 8 characters of the hash: `node scripts/secret.mjs fingerprint` asks for the value and prints the first 8 characters of its hash. Whether two places hold the same value is also compared by these first characters."
+    ],
+    "why": "The hash prefix comes from the fingerprint command of the node secret script, which asks for the value, instead of a shell pipeline."
+  },
+  {
+    "source": "templates/docs/runbook-secret-rotation.md",
+    "old": "5. Sweep: take the old value with `read -rs old` and check that `rg -uu -l -F -g '!node_modules' -f <({ printf '%s\\n' \"$old\"; printf %s \"$old\" | python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.stdin.read(),safe=\"\"))'; }) <folders>` finds 0 in the local env files of every environment · every repo (sibling repos included) (it searches both the raw value and its URL-encoded form — a secret embedded in a URL takes the `%2F` · `%40` form. The value never goes out as an argument, and only file names are printed). It searches by the key value, not by URL, so forms embedded in wss · paths are caught too. CI · platform secrets you cannot read are judged by the time they were changed. Secrets are read at startup, so tasks (processes) started before the value changed still use the old value — compare with the task start times.",
+    "new": [
+      "5. Sweep: run `node scripts/secret.mjs sweep <folders>` with the local env folders of every environment and every repo (sibling repos included) and type the old value at its prompt. It searches the raw value, its URL-encoded form (a secret embedded in a URL takes the `%2F` · `%40` form) and the lowercase-hex form of that, and the value as UTF-16LE (what Windows PowerShell 5.1 writes with `>`), in every file except those under node_modules (dot files, ignored and binary files included). It does not follow links inside a folder (the summary counts them as `symlinks not followed`), so add the folders they point into. It prints only file names, then `secret sweep: … <m> hold the old value …`. Pass is exit 0 with `0 hold the old value`; exit 2 means a file was unreadable (the summary counts it) or a folder is missing (`secret sweep: not a folder: …`, not in the folder count), or the value was refused (empty, holding a control character such as an unseen Ctrl-D or Esc, or starting or ending with a space; no summary is printed): fix that and sweep again. It searches by the key value, not by URL, so forms embedded in wss · paths are caught too. CI · platform secrets you cannot read are judged by the time they were changed. Secrets are read at startup, so tasks (processes) started before the value changed still use the old value — compare with the task start times."
+    ],
+    "why": "The sweep is the sweep command of the node secret script, which asks for the old value itself, instead of a shell pipeline with process substitution and python."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- The root session runs `open`, does `cd` into the side branch folder to work (with several repos, it moves between the repo worktrees with `cd`), and comes back to the root to edit docs or merge. For parallel work, open more sessions at the root. Do not use EnterWorktree.",
+    "new": [
+      "- The root session runs `open` and stays at the root: it works in the side branch folder by absolute path (Read · Edit by path, `git -C <path> …`, `node <path>/scripts/check.mjs`, a package or stack tool with its folder flag such as `pnpm --dir <path> …`), and so do the sessions and subagents the execution skill starts (pass them the side branch path). For parallel work, open more sessions at the root. Do not use EnterWorktree. A path that holds a space goes in double quotes (`git -C \"<path>\" …`)."
+    ],
+    "why": "The root session stays at the root and works in the side folder by its absolute path, and so do the sessions and subagents it starts, instead of moving there with cd."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- Run `open` · `merge` · `tidy` at the root without `scripts/heavy.sh`. For a refusal (`Refused: …`, exit 2), the output says what to do.",
+    "new": [
+      "- Run `open` · `merge` · `tidy` at the root without `scripts/heavy.mjs`. For a refusal (`Refused: …`, exit 2), the output says what to do.",
+      "- On Windows, close dev servers and editors open on a side folder before `merge` and `tidy` (Windows refuses to delete a folder a process holds)."
+    ],
+    "why": "Open, merge and tidy run without the node heavy script, and a new line has Windows users close what holds a side folder before merge and tidy."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "| `not a symlink` | Move the edited lines of the copy to the canonical file as in 3, and turn it back into a link |",
+    "new": [
+      "| `not the trunk stub` · `stray copy in the side folder` | Move what was edited there to the canonical file the stub names, delete the stray entry, and run again |"
+    ],
+    "why": "A side folder holds trunk stubs instead of links, so the refusal names a file that is not the stub or a stray copy, and the fix moves the edit to the canonical file and deletes the stray entry."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "| `.worktrees/ not ignored` | On main, add a `.worktrees/` line to the root `.gitignore` (in an umbrella, the umbrella docs git) with a path-scoped commit (`git add .gitignore && git commit -m \"chore: ignore .worktrees/\" -- .gitignore`), and run `open` again |",
+    "new": [
+      "| `.worktrees/ not ignored` | On main, add a `.worktrees/` line to the root `.gitignore` (in an umbrella, the umbrella docs git) with a path-scoped commit (`git add .gitignore`, then `git commit -m \"chore: ignore .worktrees/\" -- .gitignore`), and run `open` again |"
+    ],
+    "why": "The ignore fix runs git add and git commit as two calls instead of one chained command."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- After `cd` into the side branch worktree, install first, with the lockfile command exactly (`pnpm install --frozen-lockfile` in a pnpm repo). Do not use the `npm install` of using-git-worktrees step 2 (it makes a `package-lock.json` in a pnpm repo).",
+    "new": [
+      "- In a new side branch worktree, install first with its own list: `node <path>/scripts/check.mjs install` (`<path>` is the side branch's folder, as in section 1; in an umbrella, each repo's folder inside it, named as at the root). Do not use the `npm install` of using-git-worktrees step 2 (it makes a `package-lock.json` in a pnpm repo)."
+    ],
+    "why": "A new side worktree installs with its own install list through the node gate, run by path, instead of with the lockfile command after cd."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- After `cd` into an umbrella repo worktree, read that repo's `CLAUDE.md` first.",
+    "new": [
+      "- Before working in an umbrella repo worktree, read that repo's `CLAUDE.md` first."
+    ],
+    "why": "An umbrella repo worktree is read before work starts, with no cd into it."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- Before committing, check that `git branch --show-current` is the side branch name. After a trip to the root, or after Claude Code reverted the `cd`, commits land on main, and the scripts cannot stop this.",
+    "new": [
+      "- Commit with `git -C <side branch path> commit …`, and first check that `git -C <side branch path> rev-parse --abbrev-ref HEAD` prints the side branch name: a commit run without `-C` lands on main, and the scripts cannot stop this."
+    ],
+    "why": "Commits run with git -C on the side folder after checking its branch there, since the session no longer moves into it with cd."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- Run git as `git -C <side branch absolute path> …`, not chained on one line like `cd <side branch> && git …`. Claude Code puts git chained after `cd` up for approval regardless of the allowlist.",
+    "new": [
+      "- Run git as `git -C <side branch absolute path> …`, never after `cd` (Claude Code puts git chained after `cd` up for approval regardless of the allowlist)."
+    ],
+    "why": "Git runs with -C and never after cd, and the line shows no chained command."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- Read and edit docs by the main checkout's absolute path. The `docs/` inside a side branch is a stale copy. Pass the execution skill the plan absolute path `open` printed. Passed by another path, a separate workspace appears and finished tasks get done again.",
+    "new": [
+      "- Read and edit docs by the main checkout's absolute path. The `docs/` inside a side branch is a stale copy. Pass the execution skill the plan absolute path `open` printed. Passed by another path, a separate workspace appears and finished tasks get done again. In an umbrella the side folder has no `docs/`; the repo worktree's `CLAUDE.md` names the umbrella's absolute docs path."
+    ],
+    "why": "The line adds that an umbrella side folder has no docs folder and that the repo worktree names the umbrella docs path."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- Docs several sessions edit together, such as the ledger · status board, are reread, edited and committed within one tool call. That call starts with `test -z \"$(git status --porcelain -- <file>)\"` (as a condition, not just printed output). If it fails, another session left an edit half done, so do not overwrite it or commit it along with the rest; stop and ask you. Docs commits are path-scoped (`git commit -m … -- <file>`).",
+    "new": [
+      "- Docs several sessions edit together, such as the ledger · status board: first run `git diff --quiet HEAD -- <file>` as its own call (exit 1 means another session left an edit half done: do not overwrite it or commit it along with the rest; stop and ask you), then Read, then Edit (Edit refuses a file changed after the Read), then at once `git commit -m \"<message>\" -- <file>`."
+    ],
+    "why": "A shared doc is checked with git diff --quiet as its own call, then read, edited and committed at once, instead of one chained call that tests the git status output."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- If the side branch needs new commits from main, run `git merge main` in the side branch worktree. No rebase. If it was done after the review mark, the mark is void (4).",
+    "new": [
+      "- If the side branch needs new commits from main, run `git -C <path> merge main` in the side branch worktree (`<path>` as above). No rebase. If it was done after the review mark, the mark is void (4)."
+    ],
+    "why": "Main is merged into the side branch with git -C on its folder instead of from inside it."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- `CLAUDE.md` too is edited at its canonical copy on the main side. A single repo adds to the main checkout's `CLAUDE.md` with a `docs:` commit. An umbrella edits it by the canonical path `<umbrella>-<unit>/CLAUDE.md` (Edit cannot write through the symlink in a worktree). Do not swap it in with `mv`.",
+    "new": [
+      "- `CLAUDE.md` too is edited at its canonical copy on the main side. A single repo adds to the main checkout's `CLAUDE.md` with a `docs:` commit. An umbrella edits it by the canonical path `<umbrella>-<unit>/CLAUDE.md` (the `CLAUDE.md` in a repo worktree is a stub that imports the canonical one). Do not swap it in with `mv`."
+    ],
+    "why": "The CLAUDE.md in a repo worktree is a stub that imports the canonical copy, not a link."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- Execution skills (subagent-driven-development · executing-plans) see only one repo. For a side branch across several repos, `cd` into a repo worktree and call them with only that repo's tasks. The order between repos is set by the plan.",
+    "new": [
+      "- Execution skills (subagent-driven-development · executing-plans) see only one repo. For a side branch across several repos, call them with only that repo's tasks and that repo worktree's path. The order between repos is set by the plan."
+    ],
+    "why": "Execution skills get the repo worktree path instead of being called after cd into it."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- Do not apply migrations to the shared DB (staging) from a side branch. The shared DB's migration history must match main. On a side branch, only make and commit the files; run `db:push` (`make db-push` for uv) after merging, in the main checkout. Applying to a local DB is fine. `db:push` stops outside the main checkout. If the side branch needs code that uses the new schema, it is one of two: finish a task that holds only the migration first, ask you for a partial merge, commit the apply · type generation on main, then `git merge main` on the side branch; or apply to a local DB and generate types against local (Supabase `gen types --local`). If an apply stops on a migration version that exists only on the remote, another side branch applied it first. Do not repair (the next apply's `CREATE` fails); tell you, and once that migration comes into main, apply it again on main.",
+    "new": [
+      "- Do not apply migrations to the shared DB (staging) from a side branch. The shared DB's migration history must match main. On a side branch, only make and commit the files; run `node scripts/db-push.mjs` after merging, in the main checkout. Applying to a local DB is fine. The script stops outside main. If the side branch needs code that uses the new schema, it is one of two: finish a task that holds only the migration first, ask you for a partial merge, commit the apply · type generation on main, then `git -C <path> merge main` on the side branch; or apply to a local DB and generate types against local (Supabase `gen types --local`). If an apply stops on a migration version that exists only on the remote, another side branch applied it first. Do not repair (the next apply's `CREATE` fails); tell you, and once that migration comes into main, apply it again on main."
+    ],
+    "why": "Migrations reach the shared database through the node db-push script, and main is merged into the side branch with git -C on its folder."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- The end review is done by a reviewer subagent. For each repo the range is from the local `git merge-base main HEAD` to the side branch tip. `origin/main` is not used: Claude does not push, so it is stale. With several repos, it is done per repo. A partial merge uses the same range.",
+    "new": [
+      "- The end review is done by a reviewer subagent. For each repo the range is from the local `git -C <path> merge-base main HEAD` (`<path>` is that repo's side branch folder, as in 3) to the side branch tip. `origin/main` is not used: Claude does not push, so it is stale. With several repos, it is done per repo. A partial merge uses the same range."
+    ],
+    "why": "The review range comes from git -C on each repo side folder."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- If clean, write the review mark at the end of the plan head's side-branch line on main, commit, then run `merge`. Its shape is `· Review: <side branch tip, 12 characters>` (`git rev-parse --short=12 HEAD` in the repo worktree). An umbrella writes `· Review: be@<12 characters> fe@<12 characters>`, only for the repos with side branch commits.",
+    "new": [
+      "- If clean, write the review mark at the end of the plan head's side-branch line on main, commit, then run `merge`. Its shape is `· Review: <side branch tip, 12 characters>` (`git -C <path> rev-parse --short=12 HEAD` for the repo worktree). An umbrella writes `· Review: be@<12 characters> fe@<12 characters>`, only for the repos with side branch commits."
+    ],
+    "why": "The review mark hash comes from git -C on the repo worktree."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- If the side branch tip changed after the mark (merging main included), the mark is void. Per repo, re-review only `git log --first-parent -p --remerge-diff <mark>..<tip>` and write a new mark. Do not use `--cc`: it hides conflicts resolved as ours. A repo with no hash in the mark is reviewed in full, from `git merge-base main <name>` to the tip.",
+    "new": [
+      "- If the side branch tip changed after the mark (merging main included), the mark is void. Per repo, re-review only `git -C <path> log --first-parent -p --remerge-diff <mark>..<tip>` (git 2.36 or later; `<path>` as above) and write a new mark. Do not use `--cc`: it hides conflicts resolved as ours. A repo with no hash in the mark is reviewed in full, from `git -C <path> merge-base main <name>` to the tip."
+    ],
+    "why": "The re-review commands run with git -C on the side folder and say which git version the remerge diff needs."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- At the root, call `bash scripts/trunk.sh merge <name>` as a background run of the Bash tool, and when it ends, read the tail of the log it printed (`Log: <path>`, in the root's `.superpowers/trunk/logs/`). Install · `verify` · e2e take long, and this keeps them from being cut off by the command time limit. The session does not show the finishing menu and does not ask you before merging.",
+    "new": [
+      "- At the root, call `node scripts/trunk.mjs merge <name>` as a background run of your shell tool (Bash or PowerShell), and when it ends, read the tail of the log it printed (`Log: <path>`, in the root's `.superpowers/trunk/logs/`). Install · `verify` · e2e take long, and this keeps them from being cut off by the command time limit. The session does not show the finishing menu and does not ask you before merging."
+    ],
+    "why": "The merge runs as a background run of the session shell tool, Bash or PowerShell, and names the node trunk script."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "| `CLAUDE.md not a symlink` · `docs only main edits` | Move them to the canonical copy and turn it back as in 3 |",
+    "new": [
+      "| `CLAUDE.md not the trunk stub` · `stray copy in the side folder` | Move what was edited there to the canonical file the stub names, delete the stray entry, and run again |",
+      "| `docs only main edits` | Edit docs in the main checkout |"
+    ],
+    "why": "The stub refusal and the docs refusal of a merge are two rows now: the stub one moves the edit to the canonical file, the docs one has docs edited in the main checkout."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "| `no verify` | Make `verify` in the repo (a pnpm script or Makefile target: one-line gate + build + e2e). |",
+    "new": [
+      "| `no verify` | Make a `verify` list in that repo's `scripts/check.json` (`\"check\"`, then `\"e2e\"`, or the build step when there is no `e2e` list). |"
+    ],
+    "why": "A missing verify is fixed with a verify list in the repo scripts/check.json, which the node merge reads, instead of a pnpm script or Makefile target."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- If it breaks only on a conflict or in the merged combination, make the same combination in the side branch worktree with `git merge main` and fix it there (conflict resolution by Opus). The side branch tip changes, so write a new mark.",
+    "new": [
+      "- If it breaks only on a conflict or in the merged combination, make the same combination in the side branch worktree with `git -C <path> merge main` and fix it there (conflict resolution by Opus). The side branch tip changes, so write a new mark."
+    ],
+    "why": "Main is merged into the side branch with git -C on its folder."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- When the final merge ends with 0, close the plan on main. The hash of `done (date, hash)` is, for each repo that has `chore(trunk): merge <name>` commits on main, the last of them (`git -C <repo> log --first-parent -1 --format=%h --grep='^chore(trunk): merge <name>$' main`). An umbrella writes only those repos, as `<repo>@<hash>`. At the end of each task title, write that task's side branch commit hash wrapped as `` `hash` `` (the docs gate looks up only wrapped hashes in git). Put the ledger rows and the handoff in the same commit, and run `bash scripts/trunk.sh tidy` (8).",
+    "new": [
+      "- When the final merge ends with 0, close the plan on main. The hash of `done (date, hash)` is, for each repo that has `chore(trunk): merge <name>` commits on main, the last of them (`git -C <repo> log --first-parent --oneline --grep=\"chore(trunk): merge <name>\" main`, the newest line whose subject is exactly `chore(trunk): merge <name>`). An umbrella writes only those repos, as `<repo>@<hash>`. At the end of each task title, write that task's side branch commit hash wrapped as `` `hash` `` (the docs gate looks up only wrapped hashes in git). Put the ledger rows and the handoff in the same commit, and run `node scripts/trunk.mjs tidy` (8)."
+    ],
+    "why": "The merge commit hash is read from a one-line log with a double-quoted pattern, and the tidy call names the node trunk script."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- When all side branches of the milestone are in main and staging QA is done, change the status cell to `reached (today's date)` and the QA cell to `done (date, evidence)`, propose a name for the next milestone and ask you. You name the milestones. Once settled, add a `| v0.2.0 | name · goal | open | waiting |` line to the table.",
+    "new": [
+      "- When all side branches of the milestone are in main and staging QA is done, change the status cell to `reached (<YYYY-MM-DD>)` and the QA cell to `done (date, evidence)`, propose a name for the next milestone and ask you. You name the milestones. Once settled, add a `| v0.2.0 | name · goal | open | waiting |` line to the table."
+    ],
+    "why": "The reached cell takes the date as a YYYY-MM-DD placeholder."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- An umbrella's side branch folder holds only the side branch repos, so checks that read a sibling repo (the token check `sync-tokens.sh --check ../<umbrella>-fe/…`) may `SKIP`. Merge ② makes the final call.",
+    "new": [
+      "- An umbrella's side branch folder holds only the side branch repos, so checks that read a sibling repo (the token check `node scripts/sync-tokens.mjs --check ../<umbrella>-fe/…`) may `SKIP`. Merge ② makes the final call."
+    ],
+    "why": "The token check in a side folder names the node token script with its node command."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "- Token plan rule: a plan that changes fe's `design/tokens.json` puts every UI repo (the repos with `scripts/sync-tokens.sh`) in `scope`, with a task on the same side branch that re-syncs them with `sync-tokens.sh`.",
+    "new": [
+      "- Token plan rule: a plan that changes fe's `design/tokens.json` puts every UI repo (the repos with `scripts/sync-tokens.mjs`) in `scope`, with a task on the same side branch that re-syncs them with `node scripts/sync-tokens.mjs`."
+    ],
+    "why": "UI repos are the ones holding the node token script, and they sync again with its node command."
+  },
+  {
+    "source": "templates/docs/runbook-trunk.md",
+    "old": "2. The `verify` result and time (the `②:` line; in an umbrella, the `check` of the other repos too; the `verify reused` · `old heavy.sh` lines if present).",
+    "new": [
+      "2. The `verify` result and time (the `②:` line; in an umbrella, the `check` of the other repos too; the `verify reused` line if present)."
+    ],
+    "why": "The node merge no longer prints a note about an old heavy script it would not wrap in, so the report copies only the verify-reused line."
+  },
+  {
+    "source": "templates/docs/security-levels.md",
+    "old": "- [ ] Settle and fill the `tbd` cells of the runbooks and the external dependency register (if any) (`rg -n 'tbd' docs/runbooks docs/vendors.md`)",
+    "new": [
+      "- [ ] Settle and fill the `tbd` cells of the runbooks and the external dependency register (if any) (`git grep -n tbd -- docs/runbooks docs/vendors.md`)"
+    ],
+    "why": "The search for tbd cells uses git grep, which needs neither ripgrep nor single quotes."
+  },
+  {
+    "source": "reference/modules/P8.md",
+    "old": "- Defects · UX · requests · security · debt are numbered in `docs/ledger.md` (row = current state + evidence pointer, 300 characters or less, finished rows move to `docs/archive/` per bundle). Closing a plan also sets that plan's rows to `done`. Get the open rows with `rg '^\\| [A-Z]+-[0-9]+ .*\\| (open|active|verifying|on hold)[^|]*\\|$' docs/ledger.md` and do not copy them into the handoff. End a session at a work boundary and overwrite `docs/plans/handoff.md`, keeping its format (10KB or less, carry-over check passed).",
+    "new": [
+      "- Defects · UX · requests · security · debt are numbered in `docs/ledger.md` (row = current state + evidence pointer, 300 characters or less, finished rows move to `docs/archive/` per bundle). Closing a plan also sets that plan's rows to `done`. Get the open rows with `node scripts/trunk.mjs ledger` and do not copy them into the handoff. End a session at a work boundary and overwrite `docs/plans/handoff.md`, keeping its format (10KB or less, carry-over check passed)."
+    ],
+    "why": "The open ledger rows come from the ledger command of the trunk script instead of a typed ripgrep pattern."
+  },
+  {
+    "source": "reference/modules/P8.md",
+    "old": "- Run heavy commands (build · typecheck · test · e2e) with `scripts/heavy.sh <GB> <command>`. Concurrent agents never exceed the cap (answer 3), and push once per bundle.",
+    "new": [
+      "- Run heavy commands (build · typecheck · test · e2e) with `node scripts/heavy.mjs <GB> <command>`; a long command (merge, verify) runs as a background run of your shell tool. Concurrent agents never exceed the cap (answer 3), and push once per bundle."
+    ],
+    "why": "Heavy commands run through the node heavy script, and a long one runs as a background run of the shell tool."
+  },
+  {
+    "source": "reference/modules/P8.md",
+    "old": "- Side branch: open sessions at the root and move around with `cd`. A side worktree (made by `bash scripts/trunk.sh open <name>`) counts as both the preference and the consent, so do not make one yourself and do not use EnterWorktree. Instead of the finishing menu and 'ask before merging': review mark → `bash scripts/trunk.sh merge <name>`. Do not wrap `trunk.sh` in heavy.sh. Read `docs/runbooks/trunk.md` before opening a side branch and before calling an execution skill. This line and the runbook come before skill instructions.",
+    "new": [
+      "- Side branch: open sessions at the root and stay there: work in a side worktree through its absolute path (Read and Edit by path, `git -C <path> …`, `node <path>/scripts/check.mjs`), never with `cd`. A side worktree (made by `node scripts/trunk.mjs open <name>`) counts as both the preference and the consent, so do not make one yourself and do not use EnterWorktree. Instead of the finishing menu and 'ask before merging': review mark → `node scripts/trunk.mjs merge <name>`. Do not wrap `trunk.mjs` in heavy.mjs. Read `docs/runbooks/trunk.md` before opening a side branch and before calling an execution skill. This line and the runbook come before skill instructions."
+    ],
+    "why": "Sessions stay at the root and work in a side worktree by its absolute path, never with cd, and the trunk commands are in their node form."
+  }
+]

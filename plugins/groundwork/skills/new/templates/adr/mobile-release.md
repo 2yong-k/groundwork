@@ -18,7 +18,7 @@ A native app starts on the premise that it ships to Google Play and the Apple Ap
   - Draft the privacy labels (App Store privacy · Play data safety).
 - **Device security:** no secret values in the app bundle (every key sits behind the server). Sensitive values such as tokens are stored only in the platform's secure storage (iOS Keychain · Android Keystore, SecureStore in Expo).
 - **Links · notifications:** the domains · key locations of universal links · app links (they need an association file on the web domain) and push (APNs · FCM keys behind the server, per environment): {{links_and_push}}.
-- **Store assets:** icons · screenshots · descriptions are made from the brand asset set of design stage 3.
+- **Store assets:** icons · screenshots · descriptions are made from the brand asset set of design stage 3. Store search text and screenshot order follow the groundwork:seo skill's ASO.md.
 - Outputs: `app.config.ts` (per-environment identifiers) · `eas.json` (build profiles dev / preview / production) · the EAS build job in CI · `docs/runbooks/store-release.md`.
 
 ## Alternatives

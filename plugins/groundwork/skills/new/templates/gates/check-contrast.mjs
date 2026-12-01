@@ -1,11 +1,10 @@
-#!/usr/bin/env node
 // Contrast gate: checks every [fg, bg, min] token pair in both themes. Node stdlib only.
-// Usage: node check-contrast.mjs <tokens.json> <contrast-pairs.json>
+// Usage: node scripts/check-contrast.mjs <tokens.json> <contrast-pairs.json>
 // A translucent background is composited over the theme's opaque `bg` token first, which is how
 // the page (or a React Native view given #rrggbbaa) shows it.
-import { readFileSync, realpathSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { contrastRatio, flatten, isOpaque } from './lib/color.mjs';
+import { isMain, slash } from './lib/proc.mjs';
 
 const THEMES = ['light', 'dark'];
 
@@ -59,17 +58,19 @@ export function checkPairs(tokens, pairs) {
 
 function readJson(path) {
   try {
-    return JSON.parse(readFileSync(path, 'utf8'));
+    // A Windows editor or PowerShell 5.1 writes a BOM; JSON.parse refuses it.
+    return JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, ''));
   } catch (err) {
-    throw new TokenError(`cannot read ${path}: ${err.message}`);
+    throw new TokenError(`cannot read ${slash(path)}: ${err.message}`);
   }
 }
 
-function main(argv) {
+// Returns the exit code: 0 ok, 1 bad input or a failing pair, 2 usage.
+export function main(argv) {
   const [tokensPath, pairsPath] = argv;
   if (!tokensPath || !pairsPath) {
-    console.error('usage: check-contrast.mjs <tokens.json> <contrast-pairs.json>');
-    process.exit(2);
+    console.error('usage: node scripts/check-contrast.mjs <tokens.json> <contrast-pairs.json>');
+    return 2;
   }
   let pairs;
   let results;
@@ -79,25 +80,23 @@ function main(argv) {
     results = checkPairs(tokens, pairs);
   } catch (err) {
     console.error(err.message);
-    process.exit(1);
+    return 1;
   }
   const failed = results.filter((r) => !r.ok);
   // Floor so a near miss never prints as "4.5 < 4.5".
   for (const r of failed) {
     console.log(`FAIL ${r.theme} ${r.fg} on ${r.bg} ${(Math.floor(r.ratio * 10) / 10).toFixed(1)} < ${r.min}`);
   }
-  if (failed.length) process.exit(1);
+  if (failed.length) return 1;
   console.log(`contrast: ${pairs.length} pairs × ${THEMES.length} themes ok`);
+  return 0;
 }
 
-// import.meta.url is the realpath, argv[1] may go through a symlink: compare realpaths.
-function isMain() {
-  const self = fileURLToPath(import.meta.url);
+if (isMain(import.meta.url)) {
   try {
-    return realpathSync(process.argv[1]) === self;
-  } catch {
-    return process.argv[1] === self;
+    process.exitCode = main(process.argv.slice(2));
+  } catch (e) {
+    process.stderr.write(`${(e && e.stack) || String(e)}\n`);
+    process.exitCode = 2;
   }
 }
-
-if (isMain()) main(process.argv.slice(2));

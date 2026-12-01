@@ -2,7 +2,7 @@
 
 Right after the stage 1 summary is approved, the **first message** of stage 2 shows the table below filled with your estimate and asks "Correct only the wrong cells" (one question). The rows that are on decide which modules get asked later.
 
-## A. Rows (P1–P9)
+## A. Rows (P1–P10)
 
 | Row | Asks | Module it turns on |
 |---|---|---|
@@ -10,11 +10,12 @@ Right after the stage 1 summary is approved, the **first message** of stage 2 sh
 | P2 | Are there two or more servers, or scheduled jobs, workers or queues? | Multiple instances and async |
 | P3 | Are there APIs, uploads, websockets or proxies reachable without login? | Public surface |
 | P4 | Does AI or LLM output drive product behavior? | AI pipeline |
-| P5 | Two or more languages, or does search visibility matter? | i18n and URLs |
+| P5 | Two or more languages? | i18n and URLs |
 | P6 | Are there more apps besides the user app, such as admin or docs? | Multiple apps |
 | P7 | Are there external dependencies that may change, such as payments, chain, auth SDKs or data providers? | External dependencies |
 | P8 | Is it a large project spanning several sessions and several weeks? | Heavy operations kit |
 | P9 | Does a server or operator hold a key that sends assets to destinations not fixed in advance or signs values that decide where money goes (settlement results · prices), or does money leave through a user session or wallet in a web or native app? | Money-moving keys |
+| P10 | Should people find it through search engines or app-store search? | Search visibility |
 
 ## B. Rules for estimating rows from the stage 1 answers
 
@@ -26,15 +27,18 @@ Look for the signal words below in the stage 1 summary (users · scenarios · sc
 | P2 | scheduled jobs · cron, workers · queues, several servers |
 | P3 | public API, uploads · websockets, receiving webhooks · proxy |
 | P4 | AI · LLM, prompts, agents |
-| P5 | two or more languages, overseas users, search visibility · SEO |
+| P5 | two or more languages, overseas users |
 | P6 | admin · back office, docs site, two or more apps |
 | P7 | payment provider · auth SDK, blockchain · wallet, external data provider |
 | P8 | several weeks or more, several sessions · several people, staged releases |
 | P9 | wallet · hot wallet, contract deploy · admin, withdrawals · payouts · transfers (sending money to users), sell · order signing, signing settlement results · prices (oracle) |
+| P10 | search visibility · SEO, organic traffic · found on Google or other search engines, public landing page · blog · public content pages, app-store search · ASO |
 
 Small CLIs, scripts and libraries usually have P8 "no". With P8 off, no ledger or handoff gets made.
 
 Tokens · refunds are not P9 signals — they overlap with design and auth tokens. A payment provider key that can only refund is P7.
+
+Internal tools, admin apps and products used only after login are P10 no: they get authentication and noindex, not search rules.
 
 ## C. Message format
 
@@ -47,7 +51,7 @@ Here is how I read the project profile.
 |---|---|---|
 | P1 Numbers and units | yes | "earn and spend points" |
 | P2 Multiple instances · async | no | no signal |
-| … 9 rows through P9 | | |
+| … 10 rows through P10 | | |
 
 Correct only the wrong cells. (e.g. "P2 yes, P5 no")
 ```
@@ -72,6 +76,7 @@ Put the confirmed table under this heading as it is. Stage 0 (resume) looks for 
 | P7 | no | no signal |
 | P8 | yes | a project of several weeks |
 | P9 | no | no signal |
+| P10 | no | no signal |
 ```
 
-Write all nine rows P1–P9, and put only `yes` or `no` in the second column (the check reads it). If a table has no P9 row, read it as no (the one-line note in the SKILL.md stage 0 report).
+Write all ten rows P1–P10, and put only `yes` or `no` in the second column (the check reads it). If a table has no P9 row, read it as no (the one-line note in the SKILL.md stage 0 report). A table with no P10 row (made before P10 existed) reads P10 as no, with no note.

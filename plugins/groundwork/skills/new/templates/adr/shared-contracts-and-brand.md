@@ -8,7 +8,7 @@ When there are more apps than the user app, such as admin · docs apps, each app
 ## Decision
 - **One source for tokens · brand.** `design/tokens.json` is the source, and CSS variables and app themes are generated from it. Apps take it and do not edit it separately. Source location: {{token_source}}.
   - Single repo: a workspace package.
-  - Umbrella (several repos): the front-end repo's `design/tokens.json` is the source, and the other repos copy it with `scripts/sync-tokens.sh`. Each repo's gate compares the source hash and fails if it differs (no registry · git dependency).
+  - Umbrella (several repos): the front-end repo's `design/tokens.json` is the source, and the other repos copy it with `node scripts/sync-tokens.mjs`. Each repo's gate compares the source hash and fails if it differs (no registry · git dependency).
 - **Contract types are generated from one schema.** Schema source (one of DB schema · OpenAPI · Zod): {{contract_source}}. No hand-copied wire types in each repo.
 - **Ids and wire notation.** A branded type per id kind (even with the same string shape, like an auth provider subject and an internal user id, passing one in the other's place fails to compile). The wire notation (field name shape · date · amount format) is settled once, and only one boundary converts it to the in-app notation (e.g. the front end's fetch boundary).
 - **Glossary.** Unit and naming rules (units of number fields, how names are written) live in one document: {{glossary_location}}.

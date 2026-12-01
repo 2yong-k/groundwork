@@ -5,7 +5,7 @@ Date: YYYY-MM-DD
 There are no scheduled reviews. When one of the nine checkpoints below arrives, do its line in ①, raise the items in ② whose condition has come, and record it in ④. The incident response order is in `docs/runbooks/incident.md`.
 
 ## ① What to do at each checkpoint
-`/groundwork:security-audit` ships with groundwork; the model cannot call it, so ask the user to type it. When a checkpoint arrives, ask for it with the scope · profile of the table below (e.g. `/groundwork:security-audit full audit standard`). Do not use another tool such as `security-review` in its place. If it cannot be typed right away, write it in section 3 of the handoff (if none, the 'Deferred' section of the active plan). Profiles are `quick | standard | deep`; the scope can be set (including the diff between two source refs), and it reads the previous run's coverage ledger to continue. Results stay outside the repo in `~/security-audit-skill/<repo>/run-<N>`.
+`/groundwork:security-audit` ships with groundwork; the model cannot call it, so ask the user to type it. When a checkpoint arrives, ask for it with the scope · profile of the table below (e.g. `/groundwork:security-audit full audit standard`). Do not use another tool such as `security-review` in its place. If it cannot be typed right away, write it in section 3 of the handoff (if none, the 'Deferred' section of the active plan). Profiles are `quick` · `standard` · `deep`; the scope can be set (including the diff between two source refs), and it reads the previous run's coverage ledger to continue. Results stay outside the repo in `~/security-audit-skill/<repo>/run-<N>`.
 
 | Checkpoint | `/groundwork:security-audit` | Also |
 |---|---|---|
@@ -44,7 +44,7 @@ Items not done now and raised when their condition comes. When it comes, change 
 | (user-money actions) Embedded wallet provider's server-side policy (if ADR `money-keys` passed it on as `not possible — hardening table`; otherwise delete the line) | required before checkpoint 3 | waiting | |
 | (user-money actions) Embedded-wallet policy measurement: in the provider's test environment, confirm that a transaction outside the policy · a policy change from a user session · private key export are all blocked (delete the line if the embedded wallet does not call the chain directly) | required before checkpoint 3 | waiting | |
 | (user-money actions) OTA off in production builds (`updates.enabled: false`) or code signing (EAS Production plan or higher, private key outside CI) — ADR `money-keys` (delete the line unless a native app · webview shell) | required before checkpoint 3 | waiting | |
-| (web UI) nonce CSP (delete the line for a user-money front end, which has it from the start) | checkpoint 2 | waiting | |
+| (web UI) nonce CSP (Next.js: `cacheComponents` off, nonce only on the signed-in routes and every route with a money action, which must render per request, so a page that reads no cookies or headers awaits `connection()`; delete the line for a user-money front end, which has it from the start) | checkpoint 2 | waiting | |
 | (web UI) httpOnly cookie session (if it could not be done at first) | checkpoint 2 | waiting | |
 
 Alerts passed on in stage 4 as "not possible — hardening table" get one line each in this table.
@@ -71,7 +71,7 @@ Before checkpoint 1:
 - [ ] (deploy) After the first deploy, check in the real environment as in section 3 of `docs/runbooks/release.md`: for a server, that `commit` in the `GET /health` response equals the sha of the deployed tag; for screens, that the first screen loads — the local gate and CI do not see deploy config · environment values · domains
 - [ ] Make separate read-only credentials for agents
 - [ ] Archive unused repos
-- [ ] Settle and fill the `tbd` cells of the runbooks and the external dependency register (if any) (`rg -n 'tbd' docs/runbooks docs/vendors.md`)
+- [ ] Settle and fill the `tbd` cells of the runbooks and the external dependency register (if any) (`git grep -n tbd -- docs/runbooks docs/vendors.md`)
 - [ ] For a public repo, confirm and prepare for scheduled workflows turning off after 60 days without activity
 
 | Service | Login account | MFA | Members | Recovery method | Our permissions it holds (apps · OAuth scopes · keys we gave it) |

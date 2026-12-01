@@ -13,10 +13,9 @@
 ## Docs rules — single source
 - Spec · plan · decision · design docs live **only in this folder's `docs/`**: `docs/specs/YYYY-MM-DD-<topic>-design.md` · `docs/plans/YYYY-MM-DD-<topic>.md` · `docs/adr/NNNN-<slug>.md` · `docs/design/` (DESIGN.md · direction sheet). Terms go in `CONTEXT.md`. **Never create `docs/` inside a repo.**
 - Write the affected repos on **line 2** of each spec · plan file: `> scope: {{unit_1}}` / `> scope: {{unit_1}}+{{unit_2}}` / `> scope: all`.
-- Even when working inside a repo, paths are `../docs/…`.
+- Even when working inside a repo, paths are `../docs/…` (in a side branch, the absolute paths its `CLAUDE.md` names).
 - Each repo's `CLAUDE.md` is for that repo only (commands · gate · boundaries · Mistakes log) and is excluded by `.gitignore`.
 - When a doc names a code commit, prefix the repo: `{{unit_2}}@abc1234`.
-- The commit hook (`.githooks/pre-commit`) runs the docs gate. A new clone runs `git config core.hooksPath .githooks` again.
 
 {{docs_rules}}
 
@@ -29,6 +28,8 @@ When something the user forbids spans several repos, add it here as one line on 
 
 ## Shared conventions
 - Docs language: {{docs_language}} — CONTEXT.md, ADRs, specs, plans and the handoff are written in it; markers, code, identifiers and commit messages stay English.
+- Shell: one program per command, the same in Bash and PowerShell (`node scripts/…`, `git …`): no `&&`, `||`, pipes, redirection, `NAME=value` prefixes or `cd`. Files are created with Write and changed with Edit, never through the shell.
+- Hooks: the commit hook (`.githooks/pre-commit`) runs the docs gate; at the start of each session here, run `node scripts/hooks.mjs --no-stage`.
 - {{shared_conventions}}
 - Environments (local · staging · prod) never share keys · accounts · buckets · DBs. An empty or unknown environment refuses to start, and scripts run as non-production when given no environment.
 - Secret values never go in code · logs · docs · chat. `.env.example` holds names only, and config is read only from a module validated against a schema at startup (no reading env directly in code). Key rotation: `docs/runbooks/secret-rotation.md`.
@@ -36,7 +37,7 @@ When something the user forbids spans several repos, add it here as one line on 
 - Docs live only in `docs/{specs,plans,adr,runbooks,research,archive}`. Comments give only the why (no history · ticket numbers).
 - Install dependencies exactly from the lockfile and take no version published less than 3 days ago (an urgent security patch is the only exception, for the exact version, through the `docs/runbooks/incident.md` B procedure). Pin CI actions to commit SHAs.
 - At a security checkpoint (`docs/runbooks/security-levels.md` ①), ask the user to type `/groundwork:security-audit`, then reopen the hardening table.
-- Design (UI repos): values only from the variables generated from `design/tokens.json` (`tokens.css` · `theme.ts`). The source is the `design/tokens.json` of one UI repo; other UI repos copy it with `sync-tokens.sh`. Rules: `docs/design/DESIGN.md`.
+- Design (UI repos): values only from the variables generated from `design/tokens.json` (`tokens.css` · `theme.ts`). The source is the `design/tokens.json` of one UI repo; other UI repos copy it with `node scripts/sync-tokens.mjs`. Rules: `docs/design/DESIGN.md`.
 
 ## Restart
 Run `/groundwork:new` in this folder → a status report per repo, then resume. Implementation happens in that repo.

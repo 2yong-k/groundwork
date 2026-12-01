@@ -75,7 +75,8 @@ file separately:
 8. Create the leaf exclusively without following links, verify that the opened
    destination is a regular file with link count exactly one, and copy from the
    verified source descriptor without reopening either path.
-9. Use equivalent race-safe APIs on non-POSIX systems.
+9. Where no-follow, directory-relative operations are unavailable (native
+   Windows: Node has none), apply step 11.
 10. Never recursively copy or glob scratch, extract an archive into artifacts, or
     open or promote a symlink, FIFO, socket, device, directory, hard-linked file,
     changing file, or file that exceeds its bound.
@@ -94,7 +95,7 @@ If a strict total-agent budget cannot cover every candidate, set the run status 
 
 ### Phase 4: Write and validate `findings.json`
 
-The parent writes all independently decided records to `<output-dir>/findings.json`, sorted by fingerprint. Include:
+The parent writes all independently decided records to `<output-dir>/findings.json`, sorted by fingerprint in ordinal order (UTF-16 code units, as JavaScript `Array.prototype.sort()` with no comparator), not locale order (`sort`, `Sort-Object`). Include:
 
 - `confirmed`: source-grounded vulnerabilities with complete local execution evidence, conditions, specific remediation, likelihood/impact/overall severity, and confidence.
 - `needs_validation`: source-grounded candidates with an exact unresolved blocker and at least one applicable local or owner-observed deployment plan.
@@ -106,13 +107,13 @@ Read `report-schema.json` immediately before writing. It uses `additionalPropert
 - A `needs_validation` record uses `claimed_root_cause`, `trace`, `evidence`, `blockers`, and at least one nonempty `validation_plan.local` or `validation_plan.deployment` field. Include both only when both contexts can resolve distinct facts. It must not use severity, execution, remediation, reason, or confirmed root cause.
 - A `rejected` record uses `claimed_root_cause`, `trace`, `evidence`, and `reason`. It must not use severity, execution, remediation, blockers, validation plan, or confirmed root cause.
 
-Every record has a stable fingerprint, title, description, and repository-relative source paths. A multi-step trace begins with `entrypoint`, ends with `sink`, and uses `propagation` only between them. One-entry traces use `entrypoint` or `sink`. Overall severity cannot exceed demonstrated impact.
+Every record has a stable fingerprint, title, description, and repository-relative source paths written with `/` and no drive letter. A multi-step trace begins with `entrypoint`, ends with `sink`, and uses `propagation` only between them. One-entry traces use `entrypoint` or `sink`. Overall severity cannot exceed demonstrated impact.
 
 Run:
 
 ```sh
-node <skill-dir>/validate-findings.cjs <output-dir>/findings.json
-node <skill-dir>/validate-coverage-ledger.cjs <output-dir>/coverage-ledger.json
+node "<skill-dir>/validate-findings.cjs" "<output-dir>/findings.json"
+node "<skill-dir>/validate-coverage-ledger.cjs" "<output-dir>/coverage-ledger.json"
 ```
 
 Fix every structural and semantic error before continuing. The findings validator rejects input beyond 5 MiB, 1,000 top-level findings, or 64 nesting levels, and caps reported error output at 100 messages. Validator success proves format and ledger consistency only.
