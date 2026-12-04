@@ -1,5 +1,6 @@
 // The only command resolver, child spawner and path-compare helper every shipped script uses:
-// paths are compared through canon, samePath and isUnder here, never as raw strings.
+// paths are compared through canon, samePath and isUnder here, never as raw strings. It also holds the hidden prompt
+// that secret.mjs and cli.mjs's store mode share.
 // scripts/lib/trunk/paths.mjs imports canon, samePath, isUnder and slash from this file; heavy.mjs and lib/trunk/lock.mjs
 // take isZombie for their lock holders.
 // Node stdlib only; importing it runs nothing and prints nothing.
@@ -319,6 +320,82 @@ export function capture(name, args, { env, cwd, input, trusted = false, timeout 
     throw new SetupError(`${name}: cannot start (${code})`);
   }
   return { status: exitCodeOf(r.status, r.signal), stdout: r.stdout, stderr: r.stderr };
+}
+
+const ENTER = new Set(['\r', '\n']);
+const BACKSPACE = new Set(['\u007f', '\b']);
+const CTRL_C = '\u0003';
+// A paste comes in several reads (1024 bytes at most on Windows), each a few ms after the last. What follows the Enter
+// is read until the input has been quiet this long, so none of it is left for the shell that reads the terminal next.
+const QUIET_MS = 150;
+// Input that never goes quiet (a held key) still ends the prompt.
+const DRAIN_MAX_MS = 2000;
+
+/**
+ * A raw-mode prompt on stderr that shows nothing: Enter ends it, Backspace removes the last character, Ctrl-C gives
+ * null. Input after the Enter or Ctrl-C is read and dropped until it is quiet for 150 ms (2 s at most); a paste with
+ * text after the Enter is refused. The terminal is back in its normal mode, with a newline on stderr, once it settles.
+ * @param {NodeJS.ReadStream} input a terminal
+ * @param {string} prompt
+ * @returns {Promise<string | null>}
+ */
+export function promptHidden(input, prompt) {
+  // Node's stream debug log prints each chunk read from the terminal, the typed value with it.
+  if (process.env.NODE_DEBUG) {
+    const why = "NODE_DEBUG is set: unset it and run again, since Node's debug output prints what is typed";
+    return Promise.reject(new SetupError(why));
+  }
+  return new Promise((resolve, reject) => {
+    const chars = [];
+    let last = null; // the Enter or Ctrl-C that ended the value, once read
+    let more = false; // a character other than CR or LF read after that Enter
+    let deadline = 0;
+    let timer;
+    const settle = (finish) => {
+      clearTimeout(timer);
+      input.off('data', onData).off('end', onEnd).off('error', onError);
+      // Raw mode is left only once the read has stopped: on Windows, leaving it while a read runs restarts that read
+      // with the console's echo back on. pause() stops process.stdin's read one tick later, before the immediate.
+      input.pause();
+      setImmediate(() => {
+        input.setRawMode(false);
+        process.stderr.write('\n');
+        finish();
+      });
+    };
+    const drained = () => {
+      const value = last === CTRL_C ? null : chars.join('');
+      chars.length = 0;
+      // A paste of several lines held more than the token.
+      if (more) settle(() => reject(new SetupError('the paste held more than one line; copy only the token')));
+      else settle(() => resolve(value));
+    };
+    const onData = (text) => {
+      for (const ch of text) {
+        if (last !== null) more ||= last !== CTRL_C && !ENTER.has(ch);
+        else if (ENTER.has(ch) || ch === CTRL_C) {
+          last = ch;
+          deadline = Date.now() + DRAIN_MAX_MS;
+        }
+        else if (BACKSPACE.has(ch)) chars.pop();
+        else chars.push(ch);
+      }
+      if (last === null) return;
+      clearTimeout(timer);
+      // Past the 2 s, input that keeps coming (one chunk on every turn of the event loop) does not hold the prompt.
+      const left = deadline - Date.now();
+      if (left <= 0) drained();
+      else timer = setTimeout(drained, Math.min(QUIET_MS, left));
+    };
+    // A value cut short would be used as if whole.
+    const onEnd = () => settle(() => reject(new SetupError('the input ended before Enter')));
+    const onError = (err) => settle(() => reject(err));
+    process.stderr.write(prompt);
+    input.setEncoding('utf8');
+    input.setRawMode(true);
+    input.on('data', onData).on('end', onEnd).on('error', onError);
+    input.resume();
+  });
 }
 
 // rg from a trusted PATH entry, else Claude Code's own binary started as rg.

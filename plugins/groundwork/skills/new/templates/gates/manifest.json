@@ -259,6 +259,32 @@
         "to": "src/seo/site.ts"
       }
     ],
+    "version-spec": [
+      {
+        "from": "gates/version.spec.ts",
+        "to": "e2e/version.spec.ts"
+      }
+    ],
+    "cli": [
+      {
+        "from": "gates/lib/proc.mjs",
+        "to": "scripts/lib/proc.mjs"
+      },
+      {
+        "from": "gates/lib/cli-token.mjs",
+        "to": "scripts/lib/cli-token.mjs"
+      },
+      {
+        "from": "gates/cli.mjs",
+        "to": "scripts/cli.mjs"
+      }
+    ],
+    "cli-table": [
+      {
+        "from": "gates/cli.json",
+        "to": "scripts/cli.json"
+      }
+    ],
     "secrets-workflow": [
       {
         "from": "gates/secrets.yml",

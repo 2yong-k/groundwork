@@ -1,6 +1,6 @@
 {
   "name": "groundwork",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Interview, skeleton, design lock-in and a gate-passing scaffold from an empty folder, then the first task; overlay onto an existing project; operating rules, gates and runbooks.",
   "author": {
     "name": "2yong-k",

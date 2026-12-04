@@ -105,13 +105,13 @@ Place `scripts/secret.mjs` with the runbook: `node "<skill-dir>/tools/place.mjs"
 
 ### Filling the Claude settings (`templates/claude-settings.json`)
 
-This is the `.claude/settings.json` of stage 4 step 4. `permissions.deny` is the list Claude Code blocks when an agent calls something a person should do (prod deploys · writing secrets · applying to the prod DB · releases) — written hard rules get forgotten in a hurry. The template's fixed rules (`gh secret set` · `gh release create` and those named below) stay as they are in every project; only the per-deploy-target rules go in the slot below. Every `Bash(…)` rule has a `PowerShell(…)` twin beside it: the PowerShell tool ignores Bash rules, so on Windows without Git Bash only the twins bind. Umbrella mode puts it at the umbrella root too ('Umbrella docs hook' step 1): its `{{claude_deny}}` is the repos' rules combined.
+This is the `.claude/settings.json` of stage 4 step 4. `permissions.deny` is the list Claude Code blocks when an agent calls something a person should do (prod deploys · writing secrets · applying to the prod DB · releases) — written hard rules get forgotten in a hurry. The template's fixed rules (every account CLI and its runner forms, which Claude runs as `node scripts/cli.mjs <cli> …`; `gh secret set` · `gh release create` and those named below) stay as they are in every project; only project scripts that reach prod go in the slot below. Every `Bash(…)` rule has a `PowerShell(…)` twin beside it: the PowerShell tool ignores Bash rules, so on Windows without Git Bash only the twins bind. Umbrella mode puts it at the umbrella root too ('Umbrella docs hook' step 1): its `{{claude_deny}}` is the repos' rules combined.
 
 | Placeholder | Value |
 |---|---|
-| `{{claude_deny}}` | Deny rules picked from the stage 2 deploy target and the ADR `release-model` answers. Replace this element, quotes included, with pairs: each `"Bash(<command prefix>:*)"` followed by its twin `"PowerShell(<command prefix> *)"` (an exact `"Bash(x)"` pairs with `"PowerShell(x)"`), or delete it when there is nothing to put in (a CLI · library that does not deploy). The prefix goes only as far as the subcommand, with no flags — a changed flag order slips past it (`vercel deploy --prebuilt --prod`). Forms called through a package runner (`npx` · `pnpm exec` · `pnpm dlx`) get a pair each too. What goes in: prod deploys · service updates (e.g. `Bash(fly deploy:*)` · `PowerShell(fly deploy *)` · `Bash(flyctl deploy:*)` · `PowerShell(flyctl deploy *)` · `Bash(vercel deploy:*)` · `PowerShell(vercel deploy *)` · `Bash(vercel --prod:*)` · `PowerShell(vercel --prod *)` · `Bash(vercel --prebuilt:*)` · `PowerShell(vercel --prebuilt *)` · `Bash(vercel promote:*)` · `PowerShell(vercel promote *)`) · platform secret writes (e.g. `Bash(fly secrets set:*)` · `PowerShell(fly secrets set *)` · `Bash(vercel env add:*)` · `PowerShell(vercel env add *)` · `Bash(wrangler secret put:*)` · `PowerShell(wrangler secret put *)` · `Bash(npx wrangler secret put:*)` · `PowerShell(npx wrangler secret put *)`) · prod DB applies (for Supabase the raw CLI `Bash(supabase db push:*)` · `PowerShell(supabase db push *)` · `Bash(pnpm exec supabase db push:*)` · `PowerShell(pnpm exec supabase db push *)` · `Bash(npx supabase db push:*)` · `PowerShell(npx supabase db push *)` — the staging apply is `node scripts/db-push.mjs`, so it is not caught; if there is no staging and `node scripts/db-push.mjs` reaches prod, also `Bash(node scripts/db-push.mjs:*)` · `PowerShell(node scripts/db-push.mjs *)` · `Bash(pnpm db:push:*)` · `PowerShell(pnpm db:push *)`) · for a native app, store · OTA publishing (`Bash(pnpm exec eas submit:*)` · `PowerShell(pnpm exec eas submit *)` · `Bash(pnpm exec eas update:*)` · `PowerShell(pnpm exec eas update *)`) |
+| `{{claude_deny}}` | Deny rules for project scripts that reach prod; the template's fixed rules already deny every account CLI. Replace this element, quotes included, with pairs: each `"Bash(<command prefix>:*)"` followed by its twin `"PowerShell(<command prefix> *)"` (an exact `"Bash(x)"` pairs with `"PowerShell(x)"`), or delete it when nothing applies. What goes in: with no staging, where `node scripts/db-push.mjs` reaches prod, `Bash(node scripts/db-push.mjs:*)` · `PowerShell(node scripts/db-push.mjs *)` · `Bash(pnpm db:push:*)` · `PowerShell(pnpm db:push *)`; a project deploy script that does not go through the wrapper, the same way; for a CLI outside the catalog, the direct and runner-form pairs of the contract the 'Account CLI wrapper' section points to |
 
-- Not put in: what the project settings already carry from the template — `deny` for `terraform apply` · `terraform destroy` · `supabase db reset` · `.env.production*` reads (with their twins and the `Get-Content` rule), and `ask` for `git push` — and prefixes that would block commands stage 4 · the gates call (`node scripts/check.mjs` and its lists · the staging `node scripts/db-push.mjs` · `supabase help db push`, which a DB migration calls to settle its target).
+- Not put in: what the project settings already carry from the template — `deny` for every account CLI with its runner forms and store reads · `terraform apply` · `terraform destroy` · `.env.production*` reads (with their twins and the `Get-Content` rule), and `ask` for `git push` — and prefixes that would block commands stage 4 · the gates call (`node scripts/check.mjs` and its lists · the staging `node scripts/db-push.mjs` · the wrapper's free stage-4 calls `node scripts/cli.mjs supabase db push --help`, which a DB migration calls to settle its target, `node scripts/cli.mjs supabase migration new <name>` and `node scripts/cli.mjs supabase status --help`).
 - Check, in stage 4 step 9: run `node "<skill-dir>/tools/state.mjs" twins`; it must print `twins: 0 missing` (exit 0), else add the twin each `twin-missing:` line names. Then call one denied rule with `--help` added (e.g. `gh secret set --help`) in the shell tool you are using, and in each of them when both a Bash and a PowerShell tool exist; each call must be denied (if it is not, only the help prints). Name a tool that was not denied in the report: settings written in this session are read from the next session on, so check again then. Umbrella mode checks the root settings from a root session, and each repo's settings from the root with `node "<skill-dir>/tools/state.mjs" twins --in <repo>` (each must print `twins: 0 missing`; name the repo in the report when not).
 
 ### Filling the incident runbook and hardening table (`templates/docs/runbook-incident.md` · `templates/docs/security-levels.md`)
@@ -162,11 +162,19 @@ Replace each `- run: {{cmd_install}}` line with the one for the stack (a CI line
 
 Moved to `reference/baseline-security.md`, same heading.
 
+### Account CLI wrapper
+
+Stage 4 step 6, first, every project: `node "<skill-dir>/tools/place.mjs" cli cli-table`, then fill `scripts/cli.json`, switch package scripts and report as `reference/cli-wrapper.md` says. Every account CLI call after it runs as `node scripts/cli.mjs <cli> …`.
+
+### Client version gate
+
+Stage 4 step 6, every project with a client that talks to a server (`reference/baseline.md` section B): read `reference/version-gate.md` and build what it says; it is baseline, not a choice. Its `db` check list (local Supabase) is not `verify-db` (staging constraints).
+
 ### DB migrations (B7, projects with a DB)
 
 The schema changes only through SQL migration files. Put the three things below in the scaffold and commit them with `chore: bootstrap project skeleton`.
 
-- **Folder:** one standard location of the tool (Supabase: `supabase/migrations/`, new files with `supabase migration new <name>`). Applied files are never edited; add a new file.
+- **Folder:** one standard location of the tool (Supabase: `supabase/migrations/`, new files with `node scripts/cli.mjs supabase migration new <name>`). Applied files are never edited; add a new file.
 - **One apply command:** `node scripts/db-push.mjs` (every stack; pnpm also gets `"db:push": "node scripts/db-push.mjs"`) applies the migrations, then generates types (e.g. `supabase gen types`).
   - No generation if the apply fails. Generation writes to `<types file>.tmp` and renames it over the types file only on success, so a failed generation never empties it.
   - A DB tool that prints no types on stdout (it writes its own types files, e.g. `prisma generate`, or has no types step): in the block below, replace the lines from `const [tool, ...args]` to `return 0` with `return run({{db_types_argv}}, { cwd: root, env })` (no types step: `return 0`), and make the comment and the `node:fs` import match (only `existsSync` stays).
@@ -201,9 +209,22 @@ async function main() {
     process.stderr.write(`db-push: pass the target ref as ${REF_VAR}\n`);
     return 1;
   }
+  const push = {{db_push_argv}};
   const bin = path.join(root, 'node_modules', '.bin');
-  const env = existsSync(bin) ? withPathFirst(process.env, bin) : process.env;
-  const applied = await run({{db_push_argv}}, { cwd: root, env });
+  let env = existsSync(bin) ? withPathFirst(process.env, bin) : process.env;
+  // With the account CLI wrapper placed, a CLI named in push gets its token from the OS store.
+  const shared = path.join(root, 'scripts', 'lib', 'cli-token.mjs');
+  const lib = existsSync(shared) ? await import('./lib/cli-token.mjs') : null;
+  const { cli, row } = lib?.tokenRow(root, push) ?? {};
+  if (row) {
+    const read = lib.readToken(row);
+    if (!read.ok) {
+      for (const line of lib.storeHint(cli, row, read)) process.stderr.write(`db-push: ${line}\n`);
+      return 1;
+    }
+    env = lib.childEnv(cli, row, env, read.value);
+  }
+  const applied = await run(push, { cwd: root, env });
   if (applied !== 0) return applied;
   const [tool, ...args] = {{db_types_argv}};
   const file = path.join(root, {{db_types_file}});
@@ -230,9 +251,9 @@ try {
 
 **Filling it** (Supabase v3.0, staging): `{{db_push_env}}` = `'SUPABASE_STAGING_REF'`, `{{db_push_argv}}` = `['supabase', 'db', 'push', '--yes', '--remote=' + ref]`, `{{db_types_argv}}` = `['supabase', 'gen', 'types', '--remote=' + ref]`, `{{db_types_file}}` = the types file (e.g. `'src/db/types.ts'`). Prod only (no staging): `'SUPABASE_PROD_REF'` and no `--yes`. The ref is never written in the repo: with the variable unset the script stops without changing anything; write in the report 'pass the staging ref as `SUPABASE_STAGING_REF`'. Then `node "<skill-dir>/tools/state.mjs" leftovers` (umbrella: `--in <repo>`) must print no `leftover` line for `scripts/db-push.mjs`.
 
-- Never omit the target: settle it with the installed CLI's `supabase help db push` and write it out (forms starting with `db push` are blocked by the Claude settings). The default target differs by version: v2.109 defaults to the linked project with `--linked` · `--local`; v3.0 defaults to local with `--remote`.
+- Never omit the target: settle it with `node scripts/cli.mjs supabase db push --help` and write it out (`db push` through the wrapper is person-only, and the Claude settings deny the raw CLI). The default target differs by version: v2.109 defaults to the linked project with `--linked` · `--local`; v3.0 defaults to local with `--remote`.
 - v3.0 stops commands that change a hosted project (`db push`, etc.) with `HostedMutationConsentRequiredError` instead of asking when there is no terminal or an AI agent runs them (nothing changes; piping a "y" into it does not get through either). `scripts/db-push.mjs` does not rely on the linked project; it pins the target with `--yes --remote=<staging ref>` on `db push` and `--remote=<staging ref>` on `gen types`. Commands that reach prod get no `--yes`.
-- Do not query the account to find the ref. Commands that need the account token, such as `supabase projects list` · `link`, pop up the user's keychain prompt, and `login` opens a browser.
+- Do not query the account to find the ref. Commands that need the account token, such as `supabase projects list`, stop until the person stores the item; `link` and `login` never run for Claude.
 - The CLI is an exact-version devDependency (B10). If the version fetches its binary through an install script, add it to the allowlist. v3.0 ships the binary as an optional dependency, so it is not added.
 
 ### Alerts and audit log (B11)
@@ -263,11 +284,11 @@ try {
 
 ### Generator boilerplate
 
-Stage 4 step 5: if a generator (`create-next-app`, …) was used, **delete its boilerplate**: default landing, logos, gradients, the `system-ui` stack, example components. Wire the generated `design/tokens.css` (native: `design/theme.ts`) into the global styles and leave only an empty layout that follows the `DESIGN.md` conventions.
+Stage 4 step 5: if a generator (`create-next-app`, …) was used, **delete its boilerplate**: default landing, logos, gradients, the `system-ui` stack, example components. Wire the generated `design/tokens.css` (native: `design/theme.ts`) into the global styles and leave only an empty layout that follows the `DESIGN.md` conventions. `AGENTS.md` is not boilerplate: never edit or delete it or its managed block (`next dev` updates it). When the repo has one, the `CLAUDE.md` of step 8 starts with the line `@AGENTS.md`; a `CLAUDE.md` linked to `AGENTS.md` is made a real file first.
 
 ### Stage-4 commits
 
-Stage 4 step 10: once every gate is green, commit right away, one commit per concern — `ci: add required checks and secret scanning` first, since 'Secret-value hook' step 3 already staged the hook and `scripts/hooks.mjs` (leave them staged: `node scripts/hooks.mjs` set the hook's 100755 index mode) · `chore: bootstrap project skeleton` · `feat(design): add contrast and banned-pattern checks` (UI) · `chore: add the heavy-command lock` (P8) · `chore: add app config and EAS profiles` (native) · the baseline security commits named in this file and in `reference/baseline-security.md`. If generator boilerplate was stripped and tokens wired, a separate commit `refactor: strip generator boilerplate and wire design tokens`.
+Stage 4 step 10: once every gate is green, commit right away, one commit per concern — `ci: add required checks and secret scanning` first, since 'Secret-value hook' step 3 already staged the hook and `scripts/hooks.mjs` (leave them staged: `node scripts/hooks.mjs` set the hook's 100755 index mode) · `chore: bootstrap project skeleton` · `feat(design): add contrast and banned-pattern checks` (UI) · `feat: add the client version gate` (a client that talks to a server) · `chore: add the heavy-command lock` (P8) · `chore: add app config and EAS profiles` (native) · the baseline security commits named in this file and in `reference/baseline-security.md`. If generator boilerplate was stripped and tokens wired, a separate commit `refactor: strip generator boilerplate and wire design tokens`.
 
 ## Output map
 

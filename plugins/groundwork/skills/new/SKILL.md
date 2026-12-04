@@ -50,7 +50,7 @@ A `draft` spec starts from its approval question; a `draft` plan from late stage
 When resuming, report the five lines below **verbatim**, then read the next stage's files and put **the first question in the same message** (except for ④, never just report and stop). For ①, ② and late stage 2, do that work first (late stage 2: writing-plans), and open the first question or closing message the user sees with these five lines (as of the resume).
 
 ```
-Project: … (first line of CLAUDE.md or the spec)
+Project: … (title of CLAUDE.md or the spec)
 Stages done: … / Stages left: …
 spec: path or none · plan: path or none · design: locked/none · profile: P1·P2·… or none
 Uncommitted changes: none / N files
@@ -108,7 +108,7 @@ A resume skips 1 and every slot that already has an ADR in `docs/adr/` (modules,
 
 For every decision that is hard to reverse (stack, storage, auth, boundaries), leave `docs/adr/NNNN-<slug>.md` in the ADR format of `reference/conventions.md` `## Glossary and ADRs`. Commit the stage 2 ADRs in one go before brainstorming: `docs: record skeleton decisions`.
 
-Then write the spec with **REQUIRED SUB-SKILL** superpowers:brainstorming. Do not re-ask answers already collected, and do not start the visual companion (screens are stage 3). Always read `templates/spec-sections.md` and pass on its head rules and the sections of the modules that are on (native: the native sections too) as the instruction "include these sections in the spec". **Set the spec path to `docs/specs/YYYY-MM-DD-<topic>-design.md`** (not the default `docs/superpowers/` path). After the spec is approved, **REQUIRED SUB-SKILL** superpowers:writing-plans → `docs/plans/YYYY-MM-DD-<topic>.md` (same rule). A spec and a plan carry `> Status: draft` within their first 15 lines; right after each is approved, change it to `approved (date)` and commit: `docs: add <topic> design spec` · `docs: add <topic> implementation plan`.
+Then write the spec with **REQUIRED SUB-SKILL** superpowers:brainstorming. Do not re-ask answers already collected, and do not start the visual companion (screens are stage 3). Always read `templates/spec-sections.md` and pass on its head rules and the sections of the modules that are on as the instruction "include these sections in the spec". **Set the spec path to `docs/specs/YYYY-MM-DD-<topic>-design.md`** (not the default `docs/superpowers/` path). After the spec is approved, **REQUIRED SUB-SKILL** superpowers:writing-plans → `docs/plans/YYYY-MM-DD-<topic>.md` (same rule). A spec and a plan carry `> Status: draft` within their first 15 lines; right after each is approved, change it to `approved (date)` and commit: `docs: add <topic> design spec` · `docs: add <topic> implementation plan`.
 
 ## 3. Design interview — only when there is a UI
 

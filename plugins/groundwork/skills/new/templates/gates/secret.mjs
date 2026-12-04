@@ -13,61 +13,22 @@
 import { createHash } from 'node:crypto';
 import { closeSync, lstatSync, openSync, readSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { SetupError, isMain, slash } from './lib/proc.mjs';
+import { SetupError, isMain, promptHidden, slash } from './lib/proc.mjs';
 
 const USAGE = 'usage: node scripts/secret.mjs sweep <folder>... | fingerprint';
 const PROMPT = 'secret: type or paste the value, then Enter (nothing is shown): ';
 const CHUNK = 1048576;
 const UNRESERVED = /^[A-Za-z0-9_.~-]$/;
-const ENTER = new Set(['\r', '\n']);
-const BACKSPACE = new Set(['\u007f', '\b']);
-const CTRL_C = '\u0003';
 const isWin = process.platform === 'win32';
 
 // One line as its UTF-8 bytes (this script's bundle has lib/proc only).
 const writeLine = (stream, line) => stream.write(Buffer.from(`${line}\n`));
 
-// A raw-mode prompt on stderr that shows nothing: Enter ends it, Backspace removes the last character, Ctrl-C
-// gives null. The terminal is back in its normal mode, with a newline on stderr, once it settles.
-function promptHidden(input) {
-  return new Promise((resolve, reject) => {
-    const chars = [];
-    const settle = (finish) => {
-      input.off('data', onData).off('end', onEnd).off('error', onError);
-      input.setRawMode(false);
-      input.pause();
-      process.stderr.write('\n');
-      finish();
-    };
-    const onData = (text) => {
-      for (const ch of text) {
-        if (ENTER.has(ch)) {
-          settle(() => resolve(chars.join('')));
-          return;
-        }
-        if (ch === CTRL_C) {
-          settle(() => resolve(null));
-          return;
-        }
-        if (BACKSPACE.has(ch)) chars.pop();
-        else chars.push(ch);
-      }
-    };
-    // A value cut short would sweep for the wrong bytes and find nothing.
-    const onEnd = () => settle(() => reject(new SetupError('the input ended before Enter')));
-    const onError = (err) => settle(() => reject(err));
-    process.stderr.write(PROMPT);
-    input.setEncoding('utf8');
-    input.setRawMode(true);
-    input.on('data', onData).on('end', onEnd).on('error', onError);
-    input.resume();
-  });
-}
-
-// The value's bytes, or null when Ctrl-C ended the prompt.
+// The value's bytes, or null when Ctrl-C ended the prompt. A value cut short would sweep for the wrong bytes and find
+// nothing, so input that ends before Enter stops it.
 async function readValue() {
   if (process.stdin.isTTY) {
-    const typed = await promptHidden(process.stdin);
+    const typed = await promptHidden(process.stdin, PROMPT);
     return typed === null ? null : Buffer.from(typed);
   }
   const chunks = [];
@@ -259,6 +220,11 @@ export async function main(argv) {
   if (value.length === 0) {
     writeLine(process.stderr, 'secret: the value is empty');
     return 2;
+  }
+  // A Windows console window that does not paste with Ctrl+V passes the key itself through.
+  if (value.includes(0x16)) {
+    throw new SetupError('the value holds Ctrl+V, which this console window does not paste with: '
+      + 'paste with a right-click');
   }
   // Nothing is echoed, so a stray Ctrl-D, Esc or arrow key would sweep for bytes no file holds: a false all-clear.
   if (value.some((byte) => byte < 0x20 || byte === 0x7f)) throw new SetupError('the value holds a control character');

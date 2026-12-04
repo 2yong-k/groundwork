@@ -62,7 +62,7 @@ Now:
 - [ ] (daily watch) Confirm that daily watch (`.github/workflows/security-watch.yml`) failure mails reach you — the recipient is whoever last edited the cron line, so also check that the notification mail address of that GitHub account is `{{alert_email}}`
 - [ ] Do not leave the monthly CI spending limit at $0 (Git hosting billing settings) — hitting the limit blocks deploys as well as CI, and jobs look like they failed with 0 steps. Set the limit to what you use and turn on budget alerts
 - [ ] (deploy) Turn on monthly cloud budget alerts (to `{{alert_email}}`, B11 signal 8)
-- [ ] Create the remote repo, do the first push, then confirm that every CI job is green (`gh run watch`) — `/groundwork:new` does not push, so `ci.yml` has never run. If red, fix it from the failed job logs (`gh run view --log-failed`)
+- [ ] Create the remote repo, do the first push, then confirm that every CI job is green (`node scripts/cli.mjs gh run watch`) — `/groundwork:new` does not push, so `ci.yml` has never run. If red, fix it from the failed job logs (`node scripts/cli.mjs gh run view --log-failed`)
 - [ ] No force push · deletion on the main branch (if the repo is public or the plan supports it — otherwise ②)
 - [ ] (signal 4) Turn on cloud audit alerts (to `{{alert_email}}`): {{cloud_audit_alert_steps}}
 

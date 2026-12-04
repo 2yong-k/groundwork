@@ -1,0 +1,4801 @@
+{
+  "version": 1,
+  "clis": {
+    "gh": {
+      "item": null,
+      "account": "gh",
+      "env": "GH_TOKEN",
+      "clear": [],
+      "free": [
+        {
+          "words": [],
+          "flags": [
+            "--version"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--help"
+          ]
+        },
+        {
+          "words": [
+            "help"
+          ]
+        },
+        {
+          "words": [
+            "version"
+          ]
+        },
+        {
+          "words": [
+            "completion"
+          ]
+        }
+      ],
+      "refuse": [],
+      "person": [
+        {
+          "words": [
+            "secret",
+            "set"
+          ]
+        },
+        {
+          "words": [
+            "secret",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "secret",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "variable",
+            "set"
+          ]
+        },
+        {
+          "words": [
+            "variable",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "variable",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "release",
+            "create"
+          ]
+        },
+        {
+          "words": [
+            "release",
+            "new"
+          ]
+        },
+        {
+          "words": [
+            "release",
+            "edit"
+          ]
+        },
+        {
+          "words": [
+            "release",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "release",
+            "delete-asset"
+          ]
+        },
+        {
+          "words": [
+            "release",
+            "upload"
+          ]
+        },
+        {
+          "words": [
+            "workflow",
+            "run"
+          ]
+        },
+        {
+          "words": [
+            "run",
+            "rerun"
+          ]
+        },
+        {
+          "words": [
+            "repo",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "repo",
+            "archive"
+          ]
+        },
+        {
+          "words": [
+            "ssh-key",
+            "add"
+          ]
+        },
+        {
+          "words": [
+            "ssh-key",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "gpg-key",
+            "add"
+          ]
+        },
+        {
+          "words": [
+            "gpg-key",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "repo",
+            "deploy-key",
+            "add"
+          ]
+        },
+        {
+          "words": [
+            "repo",
+            "deploy-key",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "codespace",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "cs",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "gist",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "issue",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "field-delete"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "item-delete"
+          ]
+        },
+        {
+          "words": [
+            "repo",
+            "autolink",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "repo",
+            "edit"
+          ]
+        },
+        {
+          "words": [
+            "repo",
+            "rename"
+          ]
+        },
+        {
+          "words": [
+            "repo",
+            "unarchive"
+          ]
+        },
+        {
+          "words": [
+            "skill",
+            "publish"
+          ]
+        },
+        {
+          "words": [
+            "skills",
+            "publish"
+          ]
+        },
+        {
+          "words": [
+            "cache",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "run",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "workflow",
+            "disable"
+          ]
+        },
+        {
+          "words": [
+            "workflow",
+            "enable"
+          ]
+        },
+        {
+          "words": [
+            "copilot"
+          ]
+        },
+        {
+          "words": [
+            "label",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "codespace",
+            "logs"
+          ],
+          "flags": [
+            "--follow"
+          ]
+        },
+        {
+          "words": [
+            "cs",
+            "logs"
+          ],
+          "flags": [
+            "--follow"
+          ]
+        },
+        {
+          "words": [
+            "codespace",
+            "logs"
+          ],
+          "flags": [
+            "-f"
+          ]
+        },
+        {
+          "words": [
+            "cs",
+            "logs"
+          ],
+          "flags": [
+            "-f"
+          ]
+        }
+      ]
+    },
+    "supabase": {
+      "item": null,
+      "account": "supabase",
+      "env": "SUPABASE_ACCESS_TOKEN",
+      "clear": [],
+      "free": [
+        {
+          "words": [],
+          "flags": [
+            "--version"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--help"
+          ]
+        },
+        {
+          "words": [
+            "init"
+          ]
+        },
+        {
+          "words": [
+            "start"
+          ]
+        },
+        {
+          "words": [
+            "stop"
+          ]
+        },
+        {
+          "words": [
+            "status"
+          ]
+        },
+        {
+          "words": [
+            "services"
+          ]
+        },
+        {
+          "words": [
+            "migration",
+            "new"
+          ]
+        },
+        {
+          "words": [
+            "migrations",
+            "new"
+          ]
+        },
+        {
+          "words": [
+            "functions",
+            "new"
+          ]
+        },
+        {
+          "words": [
+            "functions",
+            "serve"
+          ]
+        },
+        {
+          "words": [
+            "completion"
+          ]
+        },
+        {
+          "words": [
+            "unlink"
+          ]
+        }
+      ],
+      "refuse": [],
+      "person": [
+        {
+          "words": [
+            "db",
+            "push"
+          ]
+        },
+        {
+          "words": [
+            "db",
+            "reset"
+          ]
+        },
+        {
+          "words": [
+            "db",
+            "dump"
+          ]
+        },
+        {
+          "words": [
+            "db",
+            "pull"
+          ]
+        },
+        {
+          "words": [
+            "db",
+            "query"
+          ],
+          "flags": [
+            "--remote"
+          ]
+        },
+        {
+          "words": [
+            "db",
+            "query"
+          ],
+          "flags": [
+            "--linked"
+          ]
+        },
+        {
+          "words": [
+            "db",
+            "query"
+          ],
+          "flags": [
+            "--db-url"
+          ]
+        },
+        {
+          "words": [
+            "migration",
+            "up"
+          ]
+        },
+        {
+          "words": [
+            "migrations",
+            "up"
+          ]
+        },
+        {
+          "words": [
+            "migration",
+            "down"
+          ]
+        },
+        {
+          "words": [
+            "migrations",
+            "down"
+          ]
+        },
+        {
+          "words": [
+            "migration",
+            "repair"
+          ]
+        },
+        {
+          "words": [
+            "migrations",
+            "repair"
+          ]
+        },
+        {
+          "words": [
+            "secrets",
+            "set"
+          ]
+        },
+        {
+          "words": [
+            "secrets",
+            "unset"
+          ]
+        },
+        {
+          "words": [
+            "functions",
+            "deploy"
+          ]
+        },
+        {
+          "words": [
+            "functions",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "config",
+            "push"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "branches",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "storage",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "backups",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "postgres-config",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "network-restrictions",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "domains",
+            "activate"
+          ]
+        },
+        {
+          "words": [
+            "domains",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "feedback",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "network-bans",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "postgres-config",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "ssl-enforcement",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "vanity-subdomains",
+            "activate"
+          ]
+        },
+        {
+          "words": [
+            "vanity-subdomains",
+            "delete"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--profile"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--debug"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--log-level"
+          ]
+        }
+      ]
+    },
+    "eas": {
+      "item": null,
+      "account": "eas",
+      "env": "EXPO_TOKEN",
+      "clear": [],
+      "free": [
+        {
+          "words": [],
+          "flags": [
+            "--version"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--help"
+          ]
+        },
+        {
+          "words": [
+            "help"
+          ]
+        },
+        {
+          "words": [
+            "config"
+          ]
+        },
+        {
+          "words": [
+            "metadata:lint"
+          ]
+        }
+      ],
+      "refuse": [],
+      "person": [
+        {
+          "words": [
+            "submit"
+          ]
+        },
+        {
+          "words": [
+            "build:submit"
+          ]
+        },
+        {
+          "words": [
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "deploy"
+          ]
+        },
+        {
+          "words": [
+            "worker:deploy"
+          ]
+        },
+        {
+          "words": [
+            "deploy:*"
+          ]
+        },
+        {
+          "words": [
+            "build"
+          ],
+          "flags": [
+            "--auto-submit"
+          ]
+        },
+        {
+          "words": [
+            "build"
+          ],
+          "flags": [
+            "-s"
+          ]
+        },
+        {
+          "words": [
+            "build"
+          ],
+          "flags": [
+            "--submit"
+          ]
+        },
+        {
+          "words": [
+            "build"
+          ],
+          "flags": [
+            "--auto-submit-with-profile"
+          ]
+        },
+        {
+          "words": [
+            "build:delete"
+          ]
+        },
+        {
+          "words": [
+            "channel:edit"
+          ]
+        },
+        {
+          "words": [
+            "channel:delete"
+          ]
+        },
+        {
+          "words": [
+            "channel:rollout"
+          ]
+        },
+        {
+          "words": [
+            "update:republish"
+          ]
+        },
+        {
+          "words": [
+            "update:roll-back-to-embedded"
+          ]
+        },
+        {
+          "words": [
+            "update:delete"
+          ]
+        },
+        {
+          "words": [
+            "branch:delete"
+          ]
+        },
+        {
+          "words": [
+            "env:create"
+          ]
+        },
+        {
+          "words": [
+            "env:update"
+          ]
+        },
+        {
+          "words": [
+            "env:delete"
+          ]
+        },
+        {
+          "words": [
+            "metadata:push"
+          ]
+        },
+        {
+          "words": [
+            "workflow:run"
+          ]
+        },
+        {
+          "words": [
+            "channel:pause"
+          ]
+        },
+        {
+          "words": [
+            "channel:protect"
+          ]
+        },
+        {
+          "words": [
+            "channel:resume"
+          ]
+        },
+        {
+          "words": [
+            "channel:unprotect"
+          ]
+        },
+        {
+          "words": [
+            "device:delete"
+          ]
+        },
+        {
+          "words": [
+            "env:push"
+          ]
+        },
+        {
+          "words": [
+            "env:set"
+          ]
+        },
+        {
+          "words": [
+            "integrations:convex:project:delete"
+          ]
+        },
+        {
+          "words": [
+            "integrations:convex:team:delete"
+          ]
+        },
+        {
+          "words": [
+            "integrations:convex:team:invite"
+          ]
+        },
+        {
+          "words": [
+            "project:delete"
+          ]
+        },
+        {
+          "words": [
+            "simulator:control:connection"
+          ]
+        },
+        {
+          "words": [
+            "simulator:egress"
+          ]
+        },
+        {
+          "words": [
+            "sim:egress"
+          ]
+        },
+        {
+          "words": [
+            "submit:retry"
+          ]
+        },
+        {
+          "words": [
+            "update:embedded:delete"
+          ]
+        },
+        {
+          "words": [
+            "update:edit"
+          ]
+        },
+        {
+          "words": [
+            "update:revert-update-rollout"
+          ]
+        },
+        {
+          "words": [
+            "update:rollback"
+          ]
+        },
+        {
+          "words": [
+            "webhook:delete"
+          ]
+        },
+        {
+          "words": [
+            "go"
+          ]
+        },
+        {
+          "words": [
+            "branch:publish"
+          ]
+        },
+        {
+          "words": [
+            "simulator:logs"
+          ],
+          "flags": [
+            "--follow"
+          ]
+        },
+        {
+          "words": [
+            "sim:logs"
+          ],
+          "flags": [
+            "--follow"
+          ]
+        },
+        {
+          "words": [
+            "simulator:logs"
+          ],
+          "flags": [
+            "-f"
+          ]
+        },
+        {
+          "words": [
+            "sim:logs"
+          ],
+          "flags": [
+            "-f"
+          ]
+        },
+        {
+          "words": [
+            "worker:alias"
+          ]
+        },
+        {
+          "words": [
+            "worker:alias:delete"
+          ]
+        },
+        {
+          "words": [
+            "worker:delete"
+          ]
+        }
+      ]
+    },
+    "vercel": {
+      "item": null,
+      "account": "vercel",
+      "env": "VERCEL_TOKEN",
+      "clear": [],
+      "free": [
+        {
+          "words": [],
+          "flags": [
+            "--version"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--help"
+          ]
+        },
+        {
+          "words": [
+            "help"
+          ]
+        }
+      ],
+      "refuse": [],
+      "person": [
+        {
+          "words": [
+            "deploy"
+          ]
+        },
+        {
+          "words": [
+            "promote"
+          ]
+        },
+        {
+          "words": [
+            "rollback"
+          ]
+        },
+        {
+          "words": [
+            "redeploy"
+          ]
+        },
+        {
+          "words": [
+            "alias",
+            "set"
+          ]
+        },
+        {
+          "words": [
+            "aliases",
+            "set"
+          ]
+        },
+        {
+          "words": [
+            "ln",
+            "set"
+          ]
+        },
+        {
+          "words": [
+            "alias",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "alias",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "aliases",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "ln",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "aliases",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "ln",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "env",
+            "add"
+          ]
+        },
+        {
+          "words": [
+            "env",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "env",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "domains",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "domains",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "domain",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "domain",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "domains",
+            "buy"
+          ]
+        },
+        {
+          "words": [
+            "domain",
+            "buy"
+          ]
+        },
+        {
+          "words": [
+            "certs",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "dns",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "dev"
+          ]
+        },
+        {
+          "words": [
+            "develop"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--prod"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--prebuilt"
+          ]
+        },
+        {
+          "words": [
+            "ci",
+            "rerun"
+          ]
+        },
+        {
+          "words": [
+            "rolling-release",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "rr",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "rolling-release",
+            "start"
+          ]
+        },
+        {
+          "words": [
+            "rr",
+            "start"
+          ]
+        },
+        {
+          "words": [
+            "rolling-release",
+            "approve"
+          ]
+        },
+        {
+          "words": [
+            "rr",
+            "approve"
+          ]
+        },
+        {
+          "words": [
+            "rolling-release",
+            "complete"
+          ]
+        },
+        {
+          "words": [
+            "rr",
+            "complete"
+          ]
+        },
+        {
+          "words": [
+            "templates",
+            "deploy"
+          ]
+        },
+        {
+          "words": [
+            "cache",
+            "purge"
+          ]
+        },
+        {
+          "words": [
+            "cache",
+            "invalidate"
+          ]
+        },
+        {
+          "words": [
+            "cache",
+            "dangerously-delete"
+          ]
+        },
+        {
+          "words": [
+            "deploy-hooks",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "deploy-hook",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "deploy-hooks",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "deploy-hooks",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "deploy-hooks",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "deploy-hook",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "deploy-hook",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "deploy-hook",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "env",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "rules",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "rules",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "targets",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "targets",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "segments",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "segments",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "segments",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "segments",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "entities",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "entities",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "entities",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "entities",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "labels",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "labels",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "sdk-keys",
+            "revoke"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "sdk-keys",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "sdk-keys",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "connections",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "flags",
+            "connections",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "git",
+            "connect"
+          ]
+        },
+        {
+          "words": [
+            "git",
+            "disconnect"
+          ]
+        },
+        {
+          "words": [
+            "microfrontends",
+            "remove-from-group"
+          ]
+        },
+        {
+          "words": [
+            "mf",
+            "remove-from-group"
+          ]
+        },
+        {
+          "words": [
+            "microfrontends",
+            "delete-group"
+          ]
+        },
+        {
+          "words": [
+            "mf",
+            "delete-group"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "buy"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "buy"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "cancel"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "cancel"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "protection",
+            "enable"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "protection",
+            "enable"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "protection",
+            "disable"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "protection",
+            "disable"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "pause"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "pause"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "resume"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "resume"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "unpause"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "unpause"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "set"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "set"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "rename"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "rename"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "project",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "projects",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "certs",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "cert",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "certs",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "certs",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "cert",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "cert",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "cert",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "dns",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "domains",
+            "move"
+          ]
+        },
+        {
+          "words": [
+            "domain",
+            "move"
+          ]
+        },
+        {
+          "words": [
+            "domains",
+            "transfer-in"
+          ]
+        },
+        {
+          "words": [
+            "domain",
+            "transfer-in"
+          ]
+        },
+        {
+          "words": [
+            "domains",
+            "renew"
+          ]
+        },
+        {
+          "words": [
+            "domain",
+            "renew"
+          ]
+        },
+        {
+          "words": [
+            "redirects",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "redirect",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "redirects",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "redirect",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "redirects",
+            "promote"
+          ]
+        },
+        {
+          "words": [
+            "redirect",
+            "promote"
+          ]
+        },
+        {
+          "words": [
+            "redirects",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "redirect",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "routes",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "routes",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "routes",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "routes",
+            "publish"
+          ]
+        },
+        {
+          "words": [
+            "routes",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "api-keys",
+            "revoke"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "api-keys",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "api-keys",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "api-keys",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "budgets",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "budgets",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "budgets",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "rules",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "rules",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "rules",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "virtual-models",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "virtual-models",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "virtual-models",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "virtual-models",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "virtual-models",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "private-inference",
+            "providers",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "private-inference",
+            "providers",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "private-inference",
+            "providers",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "private-inference",
+            "models",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "private-inference",
+            "models",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "ai-gateway",
+            "private-inference",
+            "models",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "blob",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "blob",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "blob",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "blob",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "blob",
+            "delete-store"
+          ]
+        },
+        {
+          "words": [
+            "blob",
+            "empty-store"
+          ]
+        },
+        {
+          "words": [
+            "crons",
+            "run"
+          ]
+        },
+        {
+          "words": [
+            "cron",
+            "run"
+          ]
+        },
+        {
+          "words": [
+            "daemons",
+            "scale"
+          ]
+        },
+        {
+          "words": [
+            "daemon",
+            "scale"
+          ]
+        },
+        {
+          "words": [
+            "drives",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "drives",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "drives",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "drives",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "global-config",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "edge-config",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "global-config",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "edge-config",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "global-config",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "global-config",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "global-config",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "edge-config",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "edge-config",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "edge-config",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "networking",
+            "privatelink",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "networking",
+            "privatelink",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "networking",
+            "privatelink",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "schedules",
+            "invoke"
+          ]
+        },
+        {
+          "words": [
+            "schedules",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "schedules",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "schedules",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "storage",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "storage",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "storage",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "vcr",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "vcr",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "vcr",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "vcr",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "vcr",
+            "image",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "vcr",
+            "images",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "vcr",
+            "image",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "vcr",
+            "image",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "vcr",
+            "image",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "vcr",
+            "permissions",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "vcr",
+            "permission",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "vcr",
+            "permissions",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "comments",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "comments",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "comments",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "drains",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "drain",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "drains",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "drains",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "drain",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "drain",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "firewall",
+            "publish"
+          ]
+        },
+        {
+          "words": [
+            "firewall",
+            "rules",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "firewall",
+            "rules",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "firewall",
+            "rules",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "firewall",
+            "system-bypass",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "firewall",
+            "system-bypass",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "firewall",
+            "attack-mode",
+            "enable"
+          ]
+        },
+        {
+          "words": [
+            "firewall",
+            "attack-mode",
+            "disable"
+          ]
+        },
+        {
+          "words": [
+            "firewall",
+            "system-mitigations",
+            "pause"
+          ]
+        },
+        {
+          "words": [
+            "firewall",
+            "system-mitigations",
+            "resume"
+          ]
+        },
+        {
+          "words": [
+            "kms",
+            "import"
+          ]
+        },
+        {
+          "words": [
+            "kms",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "kms",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "kms",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "kms",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "kms",
+            "import-key"
+          ]
+        },
+        {
+          "words": [
+            "kms",
+            "remove-grant"
+          ]
+        },
+        {
+          "words": [
+            "kms",
+            "rm-grant"
+          ]
+        },
+        {
+          "words": [
+            "kms",
+            "delete-grant"
+          ]
+        },
+        {
+          "words": [
+            "monitors",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "monitors",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "monitors",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "traces",
+            "config",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "traces",
+            "config",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "traces",
+            "config",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "webhooks",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "webhook",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "webhooks",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "webhooks",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "webhooks",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "webhook",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "webhook",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "webhook",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "billing",
+            "budgets",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "billing",
+            "budget",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "billing",
+            "budgets",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "billing",
+            "budgets",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "billing",
+            "budgets",
+            "disable"
+          ]
+        },
+        {
+          "words": [
+            "buy"
+          ]
+        },
+        {
+          "words": [
+            "teams",
+            "invite"
+          ]
+        },
+        {
+          "words": [
+            "team",
+            "invite"
+          ]
+        },
+        {
+          "words": [
+            "tokens",
+            "revoke"
+          ]
+        },
+        {
+          "words": [
+            "tokens",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "tokens",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "tokens",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "connect",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "connect",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "connect",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "connect",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "connect",
+            "revoke-tokens"
+          ]
+        },
+        {
+          "words": [
+            "integration",
+            "resource",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "integration",
+            "resource",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "integration",
+            "resource",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "integration",
+            "resource",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "integration",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "integration",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "connect",
+            "create"
+          ]
+        },
+        {
+          "words": [
+            "ci",
+            "logs"
+          ],
+          "flags": [
+            "--follow"
+          ]
+        },
+        {
+          "words": [
+            "ci",
+            "logs"
+          ],
+          "flags": [
+            "-f"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--api"
+          ]
+        }
+      ],
+      "bare": "person"
+    },
+    "flyctl": {
+      "item": null,
+      "account": "flyctl",
+      "env": "FLY_API_TOKEN",
+      "clear": [],
+      "free": [
+        {
+          "words": [],
+          "flags": [
+            "--help"
+          ]
+        },
+        {
+          "words": [
+            "help"
+          ]
+        },
+        {
+          "words": [
+            "version"
+          ]
+        }
+      ],
+      "refuse": [],
+      "person": [
+        {
+          "words": [
+            "deploy"
+          ]
+        },
+        {
+          "words": [
+            "launch"
+          ]
+        },
+        {
+          "words": [
+            "secrets",
+            "set"
+          ]
+        },
+        {
+          "words": [
+            "secrets",
+            "unset"
+          ]
+        },
+        {
+          "words": [
+            "secrets",
+            "import"
+          ]
+        },
+        {
+          "words": [
+            "secrets",
+            "deploy"
+          ]
+        },
+        {
+          "words": [
+            "apps",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "apps",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "apps",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "apps",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "app",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "app",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "app",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "app",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "scale"
+          ]
+        },
+        {
+          "words": [
+            "machine",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "machine",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "machine",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "machines",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "machines",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "m",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "m",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "m",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "machines",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "volumes",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "volumes",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "volumes",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "volume",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "volume",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "volume",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "vol",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "vol",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "vol",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "v",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "v",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "v",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "tokens",
+            "revoke"
+          ]
+        },
+        {
+          "words": [
+            "logs"
+          ]
+        },
+        {
+          "words": [
+            "move"
+          ]
+        },
+        {
+          "words": [
+            "apps",
+            "move"
+          ]
+        },
+        {
+          "words": [
+            "app",
+            "move"
+          ]
+        },
+        {
+          "words": [
+            "machine",
+            "api-proxy"
+          ]
+        },
+        {
+          "words": [
+            "machines",
+            "api-proxy"
+          ]
+        },
+        {
+          "words": [
+            "m",
+            "api-proxy"
+          ]
+        },
+        {
+          "words": [
+            "machine",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "machines",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "m",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "checkpoint",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "checkpoint",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "checkpoints",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "checkpoints",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "checkpoint",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "checkpoint",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "checkpoints",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "checkpoints",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "checkpoint",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "checkpoints",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "checkpoint",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "checkpoints",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "proxy"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "proxy"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "certs",
+            "import"
+          ]
+        },
+        {
+          "words": [
+            "certs",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "certs",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "image",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "img",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "ips",
+            "release"
+          ]
+        },
+        {
+          "words": [
+            "ip",
+            "release"
+          ]
+        },
+        {
+          "words": [
+            "volumes",
+            "extend"
+          ]
+        },
+        {
+          "words": [
+            "volume",
+            "extend"
+          ]
+        },
+        {
+          "words": [
+            "vol",
+            "extend"
+          ]
+        },
+        {
+          "words": [
+            "v",
+            "extend"
+          ]
+        },
+        {
+          "words": [
+            "volumes",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "volume",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "vol",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "v",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "mcp",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "mcp",
+            "launch"
+          ]
+        },
+        {
+          "words": [
+            "mcp",
+            "logs"
+          ]
+        },
+        {
+          "words": [
+            "mcp",
+            "proxy"
+          ]
+        },
+        {
+          "words": [
+            "ping"
+          ]
+        },
+        {
+          "words": [
+            "proxy"
+          ]
+        },
+        {
+          "words": [
+            "wireguard",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "wg",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "consul",
+            "attach"
+          ]
+        },
+        {
+          "words": [
+            "consul",
+            "detach"
+          ]
+        },
+        {
+          "words": [
+            "extensions",
+            "arcjet",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "ext",
+            "arcjet",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "extensions",
+            "kubernetes",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "extensions",
+            "kubernetes",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "extensions",
+            "k8s",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "extensions",
+            "k8s",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "ext",
+            "kubernetes",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "ext",
+            "kubernetes",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "ext",
+            "k8s",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "ext",
+            "k8s",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "extensions",
+            "sentry",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "ext",
+            "sentry",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "extensions",
+            "storage",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "extensions",
+            "tigris",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "ext",
+            "storage",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "ext",
+            "tigris",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "extensions",
+            "vector",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "ext",
+            "vector",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "extensions",
+            "wafris",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "extensions",
+            "waf",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "ext",
+            "wafris",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "ext",
+            "waf",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "attach"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "proxy"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "users",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "users",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "users",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "users",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "user",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "user",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "user",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "user",
+            "del"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "users",
+            "set-role"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "users",
+            "update-role"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "user",
+            "set-role"
+          ]
+        },
+        {
+          "words": [
+            "mpg",
+            "user",
+            "update-role"
+          ]
+        },
+        {
+          "words": [
+            "postgres",
+            "attach"
+          ]
+        },
+        {
+          "words": [
+            "pg",
+            "attach"
+          ]
+        },
+        {
+          "words": [
+            "postgres",
+            "backup",
+            "config",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "postgres",
+            "backups",
+            "config",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "pg",
+            "backup",
+            "config",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "pg",
+            "backups",
+            "config",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "postgres",
+            "backup",
+            "enable"
+          ]
+        },
+        {
+          "words": [
+            "postgres",
+            "backups",
+            "enable"
+          ]
+        },
+        {
+          "words": [
+            "pg",
+            "backup",
+            "enable"
+          ]
+        },
+        {
+          "words": [
+            "pg",
+            "backups",
+            "enable"
+          ]
+        },
+        {
+          "words": [
+            "postgres",
+            "backup",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "postgres",
+            "backups",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "pg",
+            "backup",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "pg",
+            "backups",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "postgres",
+            "config",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "pg",
+            "config",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "postgres",
+            "detach"
+          ]
+        },
+        {
+          "words": [
+            "pg",
+            "detach"
+          ]
+        },
+        {
+          "words": [
+            "postgres",
+            "failover"
+          ]
+        },
+        {
+          "words": [
+            "pg",
+            "failover"
+          ]
+        },
+        {
+          "words": [
+            "postgres",
+            "import"
+          ]
+        },
+        {
+          "words": [
+            "pg",
+            "import"
+          ]
+        },
+        {
+          "words": [
+            "redis",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "redis",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "redis",
+            "proxy"
+          ]
+        },
+        {
+          "words": [
+            "storage",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "tigris",
+            "destroy"
+          ]
+        },
+        {
+          "words": [
+            "orgs",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "orgs",
+            "invite"
+          ]
+        },
+        {
+          "words": [
+            "orgs",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "orgs",
+            "replay-sources",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "agent",
+            "restart"
+          ]
+        },
+        {
+          "words": [
+            "agent",
+            "run"
+          ]
+        },
+        {
+          "words": [
+            "agent",
+            "daemon-start"
+          ]
+        },
+        {
+          "words": [
+            "agent",
+            "start"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "list"
+          ],
+          "flags": [
+            "--watch"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "ls"
+          ],
+          "flags": [
+            "--watch"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "list"
+          ],
+          "flags": [
+            "--watch"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "ls"
+          ],
+          "flags": [
+            "--watch"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "list"
+          ],
+          "flags": [
+            "-w"
+          ]
+        },
+        {
+          "words": [
+            "sprites",
+            "ls"
+          ],
+          "flags": [
+            "-w"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "list"
+          ],
+          "flags": [
+            "-w"
+          ]
+        },
+        {
+          "words": [
+            "sprite",
+            "ls"
+          ],
+          "flags": [
+            "-w"
+          ]
+        }
+      ]
+    },
+    "wrangler": {
+      "item": null,
+      "account": "wrangler",
+      "env": "CLOUDFLARE_API_TOKEN",
+      "clear": [],
+      "free": [
+        {
+          "words": [],
+          "flags": [
+            "--version"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "-v"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--help"
+          ]
+        },
+        {
+          "words": [
+            "types"
+          ]
+        },
+        {
+          "words": [
+            "dev"
+          ]
+        },
+        {
+          "words": [
+            "pages",
+            "dev"
+          ]
+        }
+      ],
+      "refuse": [],
+      "person": [
+        {
+          "words": [
+            "deploy"
+          ]
+        },
+        {
+          "words": [
+            "publish"
+          ]
+        },
+        {
+          "words": [
+            "versions",
+            "deploy"
+          ]
+        },
+        {
+          "words": [
+            "versions",
+            "secret",
+            "put"
+          ]
+        },
+        {
+          "words": [
+            "versions",
+            "secret",
+            "bulk"
+          ]
+        },
+        {
+          "words": [
+            "versions",
+            "secret",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "rollback"
+          ]
+        },
+        {
+          "words": [
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "secret",
+            "put"
+          ]
+        },
+        {
+          "words": [
+            "secret",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "secret",
+            "bulk"
+          ]
+        },
+        {
+          "words": [
+            "d1",
+            "execute"
+          ],
+          "flags": [
+            "--remote"
+          ]
+        },
+        {
+          "words": [
+            "d1",
+            "migrations",
+            "apply"
+          ],
+          "flags": [
+            "--remote"
+          ]
+        },
+        {
+          "words": [
+            "d1",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "kv",
+            "namespace",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "r2",
+            "bucket",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "pages",
+            "deploy"
+          ]
+        },
+        {
+          "words": [
+            "pages",
+            "deployment",
+            "create"
+          ]
+        },
+        {
+          "words": [
+            "pages",
+            "publish"
+          ]
+        },
+        {
+          "words": [
+            "pages",
+            "secret",
+            "put"
+          ]
+        },
+        {
+          "words": [
+            "pages",
+            "secret",
+            "bulk"
+          ]
+        },
+        {
+          "words": [
+            "pages",
+            "secret",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "triggers",
+            "deploy"
+          ]
+        },
+        {
+          "words": [
+            "tail"
+          ]
+        },
+        {
+          "words": [
+            "dev"
+          ],
+          "flags": [
+            "--remote"
+          ]
+        },
+        {
+          "words": [
+            "dev"
+          ],
+          "flags": [
+            "-r"
+          ]
+        },
+        {
+          "words": [
+            "email",
+            "routing",
+            "rules",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "email",
+            "routing",
+            "addresses",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "agent-memory",
+            "namespace",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "ai-search",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "ai-search",
+            "namespace",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "containers",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "containers",
+            "registries",
+            "configure"
+          ]
+        },
+        {
+          "words": [
+            "containers",
+            "registries",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "containers",
+            "images",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "dispatch-namespace",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "flagship",
+            "apps",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "flagship",
+            "apps",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "flagship",
+            "flags",
+            "rules",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "flagship",
+            "flags",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "flagship",
+            "flags",
+            "rm"
+          ]
+        },
+        {
+          "words": [
+            "pages",
+            "project",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "pages",
+            "deployment",
+            "tail"
+          ]
+        },
+        {
+          "words": [
+            "pages",
+            "deployment",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "preview",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "preview",
+            "secret",
+            "put"
+          ]
+        },
+        {
+          "words": [
+            "preview",
+            "secret",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "preview",
+            "secret",
+            "bulk"
+          ]
+        },
+        {
+          "words": [
+            "preview",
+            "base-config",
+            "secret",
+            "put"
+          ]
+        },
+        {
+          "words": [
+            "preview",
+            "base-config",
+            "secret",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "preview",
+            "base-config",
+            "secret",
+            "bulk"
+          ]
+        },
+        {
+          "words": [
+            "queues",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "queues",
+            "consumer",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "queues",
+            "consumer",
+            "http",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "queues",
+            "consumer",
+            "worker",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "queues",
+            "purge"
+          ]
+        },
+        {
+          "words": [
+            "queues",
+            "subscription",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "vpc",
+            "service",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "workflows",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "workflows",
+            "trigger"
+          ]
+        },
+        {
+          "words": [
+            "workflows",
+            "instances",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "artifacts",
+            "repos",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "basin",
+            "pipelines",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "basin",
+            "pipelines",
+            "streams",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "basin",
+            "pipelines",
+            "sinks",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "d1",
+            "export"
+          ]
+        },
+        {
+          "words": [
+            "d1",
+            "time-travel",
+            "restore"
+          ]
+        },
+        {
+          "words": [
+            "hyperdrive",
+            "create"
+          ]
+        },
+        {
+          "words": [
+            "hyperdrive",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "hyperdrive",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "k2",
+            "streams",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "kv",
+            "key",
+            "put"
+          ]
+        },
+        {
+          "words": [
+            "kv",
+            "key",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "kv",
+            "bulk",
+            "put"
+          ]
+        },
+        {
+          "words": [
+            "kv",
+            "bulk",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "r2",
+            "object",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "r2",
+            "bucket",
+            "notification",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "r2",
+            "bucket",
+            "domain",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "r2",
+            "bucket",
+            "lifecycle",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "r2",
+            "bucket",
+            "cors",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "r2",
+            "bucket",
+            "lock",
+            "remove"
+          ]
+        },
+        {
+          "words": [
+            "secrets-store",
+            "store",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "secrets-store",
+            "secret",
+            "create"
+          ]
+        },
+        {
+          "words": [
+            "secrets-store",
+            "secret",
+            "update"
+          ]
+        },
+        {
+          "words": [
+            "secrets-store",
+            "secret",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "secrets-store",
+            "secret",
+            "duplicate"
+          ]
+        },
+        {
+          "words": [
+            "vectorize",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "vectorize",
+            "delete-vectors"
+          ]
+        },
+        {
+          "words": [
+            "vectorize",
+            "delete-metadata-index"
+          ]
+        },
+        {
+          "words": [
+            "cert",
+            "upload"
+          ]
+        },
+        {
+          "words": [
+            "cert",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "mtls-certificate",
+            "upload"
+          ]
+        },
+        {
+          "words": [
+            "mtls-certificate",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "tunnel",
+            "delete"
+          ]
+        },
+        {
+          "words": [
+            "tunnel",
+            "run"
+          ]
+        },
+        {
+          "words": [
+            "turnstile",
+            "widget",
+            "delete"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--env-file"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--envFile"
+          ]
+        },
+        {
+          "words": [
+            "versions",
+            "upload"
+          ],
+          "flags": [
+            "--secrets-file"
+          ]
+        },
+        {
+          "words": [
+            "versions",
+            "upload"
+          ],
+          "flags": [
+            "--secretsFile"
+          ]
+        },
+        {
+          "words": [
+            "preview"
+          ],
+          "flags": [
+            "--secrets-file"
+          ]
+        },
+        {
+          "words": [
+            "preview"
+          ],
+          "flags": [
+            "--secretsFile"
+          ]
+        }
+      ]
+    },
+    "netlify": {
+      "item": null,
+      "account": "netlify",
+      "env": "NETLIFY_AUTH_TOKEN",
+      "clear": [],
+      "free": [
+        {
+          "words": [],
+          "flags": [
+            "--version"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--help"
+          ]
+        },
+        {
+          "words": [
+            "help"
+          ]
+        }
+      ],
+      "refuse": [],
+      "person": [
+        {
+          "words": [
+            "deploy"
+          ],
+          "flags": [
+            "--prod"
+          ]
+        },
+        {
+          "words": [
+            "deploy"
+          ],
+          "flags": [
+            "-p"
+          ]
+        },
+        {
+          "words": [
+            "deploy"
+          ],
+          "flags": [
+            "--prod-if-unlocked"
+          ]
+        },
+        {
+          "words": [
+            "deploy"
+          ],
+          "flags": [
+            "--trigger"
+          ]
+        },
+        {
+          "words": [
+            "env:set"
+          ]
+        },
+        {
+          "words": [
+            "env:unset"
+          ]
+        },
+        {
+          "words": [
+            "env:delete"
+          ]
+        },
+        {
+          "words": [
+            "env:remove"
+          ]
+        },
+        {
+          "words": [
+            "env:import"
+          ]
+        },
+        {
+          "words": [
+            "env:clone"
+          ]
+        },
+        {
+          "words": [
+            "env:migrate"
+          ]
+        },
+        {
+          "words": [
+            "sites:delete"
+          ]
+        },
+        {
+          "words": [
+            "blobs:set"
+          ]
+        },
+        {
+          "words": [
+            "blob:set"
+          ]
+        },
+        {
+          "words": [
+            "blobs:delete"
+          ]
+        },
+        {
+          "words": [
+            "blob:delete"
+          ]
+        },
+        {
+          "words": [
+            "dev"
+          ]
+        },
+        {
+          "words": [
+            "develop"
+          ]
+        },
+        {
+          "words": [
+            "functions:serve"
+          ]
+        },
+        {
+          "words": [
+            "function:serve"
+          ]
+        },
+        {
+          "words": [
+            "serve"
+          ]
+        },
+        {
+          "words": [
+            "logs"
+          ],
+          "flags": [
+            "--follow"
+          ]
+        },
+        {
+          "words": [
+            "log"
+          ],
+          "flags": [
+            "--follow"
+          ]
+        },
+        {
+          "words": [
+            "logs"
+          ],
+          "flags": [
+            "-f"
+          ]
+        },
+        {
+          "words": [
+            "log"
+          ],
+          "flags": [
+            "-f"
+          ]
+        },
+        {
+          "words": [],
+          "flags": [
+            "--debug"
+          ]
+        }
+      ]
+    }
+  }
+}

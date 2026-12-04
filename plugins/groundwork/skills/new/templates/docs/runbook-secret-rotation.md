@@ -7,7 +7,7 @@ The procedure for replacing secret values (API keys · signing keys · DB passwo
 - Steps are split into `[you]` · `[agent]` (the agent does no push · prod commands · secret writes, only read checks, in-repo edits and gates) and written as "command → expected output". If the output differs, stop instead of going to the next step. An irreversible step says so and carries 'when not to use it', and the end has a rollback table and 'do not do'.
 
 ## Handling values
-- Never put values in command arguments · chat · on screen (they stay in shell history and the conversation log). Let each tool ask for the value itself: `gh secret set NAME` with no value option prompts for it, `node scripts/secret.mjs` prompts without echo, and a platform's secret screen takes a paste. Clear the clipboard after each paste (on Windows also its history, Win+V).
+- Never put values in command arguments · chat · on screen (they stay in shell history and the conversation log). Let each tool ask for the value itself: `node scripts/cli.mjs gh secret set NAME` with no value option prompts for it, `node scripts/secret.mjs` prompts without echo, and a platform's secret screen takes a paste. Clear the clipboard after each paste (on Windows also its history, Win+V).
 - Check output is only format · length · HTTP code · version id and the first 8 characters of the hash: `node scripts/secret.mjs fingerprint` asks for the value and prints the first 8 characters of its hash. Whether two places hold the same value is also compared by these first characters.
 - One secret, one source. A secret embedded in another value (the password in a DB connection URL, etc.) is not pasted in by hand; it is built from the source (a password IaC made, etc.). Kept separately in two places, they drift apart and startup fails. Encode it when putting it in a URL (a space is `%20`).
 - (wallet key) Before putting in a real key for the first time, or replacing one, run the same sequence (create · put in · check a signature · clear the clipboard) end to end with a throwaway key. Keep this line only in projects with an operator wallet key.
@@ -38,6 +38,12 @@ The procedure for replacing secret values (API keys · signing keys · DB passwo
 - Turn the old key off first (accept the downtime — do not wait for the 0 check). Delete it per the 24-hour check of procedure step 6. For a provider that cannot turn keys off, revoke at once (rolling back means reissuing).
 - Check the provider's records for the calls made with that key during the exposure window.
 - Find out why the secret scanner missed it and strengthen its rules.
+
+## CLI tokens
+Each account CLI (gh, supabase, eas, deploy tools) runs as `node scripts/cli.mjs <cli> …` with this project's own token from the OS credential store; the item and account names are in `scripts/cli.json`, and `node scripts/cli.mjs` lists each item as stored or missing.
+- Store a token, or rotate it, in a separate terminal window, not Claude's `!` prompt, and never paste it into chat. Each command asks for the value with no echo; rotating is the same command again with the same account.
+  - macOS and Windows: `node scripts/cli.mjs --store <cli>` (asks once, then reads the value back; each OS's own prompt cuts a long token: at 128 characters on macOS, about 256 on Windows)
+  - Linux: `secret-tool store --label=<item> service <item>`
 
 ## Rollback
 If the new key does not work, set the secret store value back to the old one (turn the old key back on if it was turned off) and find the cause. If the old key was already deleted, issue a new key again.

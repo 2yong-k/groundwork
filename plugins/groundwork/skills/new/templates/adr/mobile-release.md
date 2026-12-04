@@ -10,7 +10,7 @@ A native app starts on the premise that it ships to Google Play and the Apple Ap
 - **Signing · credentials:** EAS-managed credentials by default. The Android upload key's backup location is {{upload_key_backup}}, its owner {{credential_owner}}. The owner and admin of the store accounts (Apple Developer · Play Console) is {{store_account_owner}} (recommended: **organization-owned** if there is a company).
 - **Versions:** the display version is semver, the build number auto-increments. The OTA (EAS Update) runtime version policy is {{runtime_version_policy}} (recommended: bump it when native code changes). The minimum supported OS version is {{min_os}}.
 - **(user-money actions) OTA.** Before the production build that opens real money, turn OTA off or put code signing on (ADR `money-keys`). With it off, rollbacks and urgent fixes are store builds. Keep this line only in apps with user-money actions.
-- **Minimum supported app version and forced update:** the server sends down the minimum supported version, and below it the app shows an update screen. The API follows {{api_version_rule}} (recommended: keep backward compatibility, since old apps live for months).
+- **(app that talks to a server) Minimum versions and update screens.** Two minimums per client id (`ios`, `android`; a second app has its own ids): `min_build` (the store build number) and `min_js` (the commit time of the JavaScript the app runs). The app reads them at launch, on return to the foreground and on a 426. Below `min_build` it shows a blocking screen whose one button opens the store page; else below `min_js` a blocking screen that fetches the update and restarts, and the store screen when none arrives within 20 seconds. Offline, the app keeps running. An ordinary update applies at the next launch; with OTA off (user-money apps), `min_js` is never raised. The API follows {{api_version_rule}} (recommended: keep backward compatibility, since old apps live for months). Keep this line only in projects with a client that talks to a server.
 - **Where store policy changes the design:**
   - If accounts can be created in the app, in-app **account deletion** is required.
   - If external social login is added, add **Sign in with Apple** too.
@@ -31,10 +31,11 @@ A native app starts on the premise that it ships to Google Play and the Apple Ap
 
 ## How to verify
 - Check that dev · staging · prod builds install side by side on one device.
-- Raise the minimum supported version and check that an old build shows the update screen.
+- (app that talks to a server) On an internal build, check both paths: with an older internal build installed, raise staging `min_build` to a newer one and see the store screen; with `min_build` put back, publish an update, raise `min_js` to it and see the app fetch it and restart. Both raises use the raise script of the release runbook and the staging connection. Keep this line only in projects with a client that talks to a server.
 - Search the bundle for secret values and confirm there are none.
 - Walk through the steps of `docs/runbooks/store-release.md` once and fill in what is missing.
 
 ## Exit plan
 - When the store accounts or tools (EAS, etc.) must change: {{store_exit_plan}} (recommended: write the ownership transfer procedure and the upload key recovery procedure in `store-release.md`).
-- A bad build gets an OTA rollback (an emergency build if OTA is off) or a promotion of the previous build, and if it is serious, raise the minimum supported version.
+- A bad build gets an OTA rollback (an emergency build if OTA is off) or a promotion of the previous build.
+- (app that talks to a server) If it is serious, raise `min_build` to the fixed build once it is at 100 % in both stores, or `min_js` to the fixing update once it is published to every runtime still allowed (`docs/runbooks/store-release.md` "Forced updates and old versions"). Keep this line only in projects with a client that talks to a server.

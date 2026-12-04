@@ -2,7 +2,7 @@
 Status: in use
 Date: YYYY-MM-DD
 
-For each module that is on, the spec must have the sections below. When calling brainstorming, pick only the sections of the modules that are on and pass them as the instruction "include this section in the spec". A spec with an empty section is not complete. For a server · API or a user-money front end, pass the 'Security — risky-feature table' section whatever the modules. Always pass the 'Hard rules · operating answers' section for the kickoff spec. If the stage 2 auth answer is 'needed', pass the 'Auth — session · permission lifetime' section too. A webview shell passes the 'Native app' section too.
+For each module that is on, the spec must have the sections below. When calling brainstorming, pick only the sections of the modules that are on and pass them as the instruction "include this section in the spec". A spec with an empty section is not complete. For a server · API or a user-money front end, pass the 'Security — risky-feature table' section whatever the modules. Always pass the 'Hard rules · operating answers' section for the kickoff spec. If the stage 2 auth answer is 'needed', pass the 'Auth — session · permission lifetime' section too. A native app · webview shell, or a client that talks to a server (`reference/baseline.md` section B), passes the 'Client versions' section too.
 
 ## Hard rules · operating answers
 - Write the stage 2 hard rules (never do these) exactly as given.
@@ -83,7 +83,8 @@ For each module that is on, the spec must have the sections below. When calling 
 - Engines and measurement: engines per service language and verification, the sitemap plan, conversion events and where they are counted.
 - AI crawlers: the answer to question 4 and the date of the next yearly re-check.
 
-## Native app — version · compatibility rules
-- Display version and build number rules, minimum supported version, forced update conditions.
-- API backward-compatibility period and version notation. OTA runtime version policy.
+## Client versions
+- A client that talks to a server: the client ids (one per app and platform: `web` · `ios` · `android`, a prefix for each extra app), what each build sends (store build number, code version), where the minimums live (a table, or a run-time config value with no DB), and that a person raises them through the Security fix steps of `docs/runbooks/release.md`.
+- A client that talks to a server: the routes the version check skips (webhooks · cron · health · other server-to-server calls) and what it does not cover (with Supabase: Auth · Storage · Realtime).
+- Native app: display version and build number rules, the minimum OS, OTA runtime version policy, API backward-compatibility period and version notation; with OTA off, a security fix raises only the store build minimum.
 - With a webview shell, the bridge version and allowlist between the shell and the web.

@@ -31,8 +31,8 @@ Calls across a boundary go only through the interface file. Never import a bound
 - Validation: {{validation_lib}} — every value that comes in through a boundary passes this schema.
 - Data: {{data_conventions}} (e.g. dates in ISO 8601 UTC, amounts as integer minor units)
 - Naming: {{naming_conventions}}
-- Secret values never go in code · logs · docs · chat. `.env.example` holds names only, and config is read only from a module validated against a schema at startup (no reading env directly in code). Key rotation: `{{docs_root}}/runbooks/secret-rotation.md`.
-- Lists carry ordering · pagination (keyset) and a "truncated" signal. Never turn a failed read into an empty value · 0; go through the error-unwrapping helper.
+- Secret values never go in code · logs · docs · chat. `.env.example` holds names only, and config is read only from a module validated against a schema at startup (no reading env directly in code). Key rotation: `{{docs_root}}/runbooks/secret-rotation.md`. Account CLIs run only as `node scripts/cli.mjs <cli> …`.
+- Lists carry ordering · pagination (keyset) and a "truncated" signal. Never turn a failed read into an empty value · 0; go through the error-unwrapping helper. Client calls send the client version header through the helper; a 426 reloads or updates (`{{docs_root}}/runbooks/release.md` §Security fix).
 - A write while offline shows as a failure at once and what was written stays. If the data library by default holds writes and sends them on reconnect, turn that off in code (TanStack Query: mutation `networkMode: 'always'`). Actions sent on reconnect are only those the spec names, and never money-moving ones.
 - When the same value · rule lives in two places (code · SQL · docs · another repo), pick one source; the other side is generated from it or tied to it by a drift test.
 - Commits go straight to main. {{commit_rule}}

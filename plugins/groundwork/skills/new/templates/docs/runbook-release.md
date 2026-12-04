@@ -38,6 +38,7 @@ Migrations are not rolled back. With the expand → contract order, old code rea
 | Expand migration | Apply fails · old code errors | Do not roll back — the fixed migration as a new version | you (the agent fixes it) |
 | Secret · environment key | The new version fails to start for lack of a key | Put the key in and deploy again (section 6 order) | you |
 | Docs · public copy | Describes behavior prod does not have | A commit that reverts that docs commit | agent |
+| Minimum version | Right after a raise, users are refused (426) or see the "new version" notice: the minimum is above the build that is live | Lower it at once with `node scripts/release/raise-min-version.mjs` and the live figures (section 5, Security fix); the script accepts a lower value. Keep this line only in projects with a client that talks to a server. | you |
 
 (container image) If the deploy job fails with 'image already exists', do not rerun it — it may be an image someone planted under that tag in advance. Ship a new version and look at `docs/runbooks/incident.md` A. Keep this line only in projects that deploy as container images.
 
@@ -53,6 +54,23 @@ Do not use — old releases that read a deleted secret · environment key · ext
 4. [agent] On main, merge that branch (no rebase) and remove the worktree.
 
 (P8) This branch is an exception to the trunk runbook — it must branch from the prod tag, so it does not use `node scripts/trunk.mjs open` · `merge`. After merging, look at the map with `node scripts/trunk.mjs` at the root. Keep this line only in P8 projects.
+
+### Security fix: push out old versions
+Keep this section only in projects with a client that talks to a server.
+Ordinary deploys need none of this. A fix protects only the users who run it, so a person raises the minimum: older builds then get 426 and reload (web) or update (app), within 30 seconds. Only a person runs it: the script refuses without a TTY and asks for a typed phrase that repeats the figures and names the target (the prod host or project). Never write the `client_min_version` table or `CLIENT_MIN_VERSION` yourself; without a DB, set only the value the script prints. Steps 2–4 raise a web client's minimum; with no web client, go from step 1 to the app line below.
+
+- **Only to a version that is live everywhere.** A web `min_js` is at or below the prod build's `js`; `min_build` is at or below the build at 100 % in both stores (phased release and staged rollout finished); an app's `min_js` is at or below the update published to every runtime still allowed. Check this before the change, since a wrong value locks every user out. The project's first raise also needs no headerless request on checked routes in the last 24 hours (`--headerless-24h 0`). Locked out anyway: lower it at once (section 4).
+
+1. [agent · you] Ship the fix as a new version tag (steps 1–4 above, or section 2), then check it with section 3.
+2. [agent · you] You read `data-dpl-id` in the page source of the prod `/` as the server sent it (view-source, not the element view of the developer tools: the page removes it once loaded), shown as `<html data-dpl-id>`. It equals the number before the time zone at the end of the `committer` line of `git cat-file -p <sha>`, which the agent runs with the tag commit's 40-character sha (a tag name shows the tag's own time). If they differ, prod does not run the tag: stop and go to section 3.
+3. [you] Run `node scripts/release/raise-min-version.mjs --client web --min-js <js> --min-build 0 --live-js <js> --live-build 0 --headerless-24h <count> --reason "<why>"` with a DB, or `node scripts/release/raise-min-version.mjs --client web --min-js <js> --min-build 0 --live-js <js> --live-build 0 --headerless-24h <count> --reason "<why>" --read-url <prod api base>/client-version` without one, once per web client the fix touches (each has its own `js`). It asks for the phrase and prints the row before and after. With a DB it writes the row and `reason` through the prod connection in your environment (never printed); without a DB it reads the current rows from the prod read path and prints the new `CLIENT_MIN_VERSION`: set it on the host and restart. `--headerless-24h` is the count of `client_version_missing` log events on checked routes in the last 24 hours (the server log; with Supabase called directly, the database log). A refusal means a figure above live or a caller with no header: fix that, never the check. Not for an ordinary deploy or a fix not yet live everywhere.
+4. [you] A tab opened on the previous build before step 3 reloads once (at the next data call, when shown, or within 10 minutes) and shows the new build. If the "new version is being deployed" notice stays, the minimum is above live: section 4 row "Minimum version".
+5. [agent] Add one row to the table below: date, client, new `min_build` and `min_js`, reason; with a DB the script also wrote `reason`.
+
+(native app or webview shell) An app's minimums (`min_build`, `min_js`) follow the two paths of `docs/runbooks/store-release.md` "Forced updates and old versions", with the same script and the same rule. Keep this line only in projects with a native app or webview shell on.
+
+| Date | Client | min_build · min_js | Reason |
+|---|---|---|---|
 
 ## 6. Secret · environment key order
 - Add: put the key in the secret store first, then deploy the version that reads it.
