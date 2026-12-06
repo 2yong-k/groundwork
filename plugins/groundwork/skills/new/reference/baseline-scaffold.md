@@ -85,7 +85,7 @@ env is read in this one module only. The builder writes it for the stack and com
 
 The umbrella's docs-only git has no CI, so the secret-value scan and the docs gate run in the commit hook (the secret rotation · incident runbooks live in the umbrella). In umbrella scaffold step 1, before the first commit, in order:
 
-1. `node "<skill-dir>/tools/place.mjs" hook-umbrella` — `.githooks/pre-commit` plus the umbrella `scripts/` it calls (`hooks.mjs`, `check-docs.mjs`, `lib/proc.mjs`, `lib/text.mjs`). The hook blocks commits when gitleaks or node is missing, so read the preflight's `tool: gitleaks` line first. Also make the umbrella root `.claude/settings.json` from `templates/claude-settings.json` — Claude Code reads only the settings of the folder the session was opened in, so a session opened at the root (`/groundwork:new` · the P8 controller) does not get the repos' deny lists. Its `{{claude_deny}}` is the repos' values combined ('Filling the Claude settings').
+1. `node "<skill-dir>/tools/place.mjs" hook-umbrella` — `.githooks/pre-commit` plus the umbrella `scripts/` it calls (`hooks.mjs`, `check-docs.mjs`, `lib/proc.mjs`, `lib/text.mjs`). The hook blocks commits when gitleaks or node is missing, so read the preflight's `tool: gitleaks` line first. Also make the umbrella root `.claude/settings.json` from `templates/claude-settings.json` and place cli-guard there — Claude Code reads only the settings of the folder the session was opened in, so a session opened at the root (`/groundwork:new` · the P8 controller) does not get the repos' deny lists. Its `{{claude_deny}}` is the repos' values combined ('Filling the Claude settings').
 2. `git add .githooks/pre-commit scripts/hooks.mjs`, then `node scripts/hooks.mjs`; its last line is the evidence, as in 'Secret-value hook' step 4.
 3. If `git remote` lists a remote, also `node "<skill-dir>/tools/place.mjs" secrets-workflow`: CI scans what a clone with an unwired hook commits.
 4. Commit it all together in `chore: bootstrap umbrella docs`.
@@ -105,7 +105,7 @@ Place `scripts/secret.mjs` with the runbook: `node "<skill-dir>/tools/place.mjs"
 
 ### Filling the Claude settings (`templates/claude-settings.json`)
 
-This is the `.claude/settings.json` of stage 4 step 4. `permissions.deny` is the list Claude Code blocks when an agent calls something a person should do (prod deploys · writing secrets · applying to the prod DB · releases) — written hard rules get forgotten in a hurry. The template's fixed rules (every account CLI and its runner forms, which Claude runs as `node scripts/cli.mjs <cli> …`; `gh secret set` · `gh release create` and those named below) stay as they are in every project; only project scripts that reach prod go in the slot below. Every `Bash(…)` rule has a `PowerShell(…)` twin beside it: the PowerShell tool ignores Bash rules, so on Windows without Git Bash only the twins bind. Umbrella mode puts it at the umbrella root too ('Umbrella docs hook' step 1): its `{{claude_deny}}` is the repos' rules combined.
+This is the `.claude/settings.json` of stage 4 step 4. `permissions.deny` is the list Claude Code blocks when an agent calls something a person should do (prod deploys · writing secrets · applying to the prod DB · releases) — written hard rules get forgotten in a hurry. The template's fixed rules (every account CLI and its runner forms, which Claude runs as `node scripts/cli.mjs <cli> …`; `gh secret set` · `gh release create` and those named below) stay as they are in every project; only project scripts that reach prod go in the slot below. Every `Bash(…)` rule has a `PowerShell(…)` twin beside it: the PowerShell tool ignores Bash rules, so on Windows without Git Bash only the twins bind. Umbrella mode puts it at the umbrella root too ('Umbrella docs hook' step 1): its `{{claude_deny}}` is the repos' rules combined. The template's `hooks` block runs `scripts/cli-guard.mjs` before each Bash and PowerShell call; keep it as it is and place the script in the same step (`node "<skill-dir>/tools/place.mjs" cli-guard`).
 
 | Placeholder | Value |
 |---|---|
@@ -296,7 +296,7 @@ Stage 4 step 10: once every gate is green, commit right away, one commit per con
 CLAUDE.md  CONTEXT.md(## Project profile)  DESIGN.md(UI)
 docs/adr/NNNN-*.md   docs/specs/YYYY-MM-DD-<topic>-design.md   docs/plans/YYYY-MM-DD-<topic>.md   docs/runbooks/
 docs/design/directions.html(UI)   design/tokens.json → tokens.css|theme.ts, contrast-pairs.json(UI)
-scripts/(check.mjs · check.json · gates · hooks.mjs)   .github/workflows/*.yml   .gitleaks.toml   .gitattributes   .githooks/pre-commit   .claude/settings.json
+scripts/(check.mjs · check.json · gates · hooks.mjs · cli-guard.mjs)   .github/workflows/*.yml   .gitleaks.toml   .gitattributes   .githooks/pre-commit   .claude/settings.json
 src|app/<folder per boundary>/   tests/   .gitignore   .worktrees/(ignored)   .env.example   package.json|pyproject.toml   biome.json|ruff config
 (P7) docs/vendors.md   (P8) docs/ledger.md docs/plans/handoff.md docs/plans/status.md docs/runbooks/trunk.md scripts/heavy.mjs scripts/trunk.mjs   (native) app.config.ts eas.json
 ```

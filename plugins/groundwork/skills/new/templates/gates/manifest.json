@@ -285,6 +285,16 @@
         "to": "scripts/cli.json"
       }
     ],
+    "cli-guard": [
+      {
+        "from": "gates/lib/proc.mjs",
+        "to": "scripts/lib/proc.mjs"
+      },
+      {
+        "from": "gates/cli-guard.mjs",
+        "to": "scripts/cli-guard.mjs"
+      }
+    ],
     "secrets-workflow": [
       {
         "from": "gates/secrets.yml",

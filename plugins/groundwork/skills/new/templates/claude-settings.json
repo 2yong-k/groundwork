@@ -312,11 +312,28 @@
       "Edit(/scripts/cli.mjs)",
       "Edit(/scripts/lib/cli-token.mjs)",
       "Edit(/scripts/lib/proc.mjs)",
+      "Edit(/scripts/cli-guard.mjs)",
       "Edit(/*/scripts/cli.mjs)",
       "Edit(/*/scripts/lib/cli-token.mjs)",
       "Edit(/*/scripts/lib/proc.mjs)",
+      "Edit(/*/scripts/cli-guard.mjs)",
       "{{claude_deny}}"
     ],
     "ask": ["Bash(git push:*)", "PowerShell(git push *)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/cli-guard.mjs"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }

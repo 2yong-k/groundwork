@@ -23,7 +23,7 @@ If a superpowers: skill named here is not available, stop and ask the user to ru
 
 ## 0. State check (always first)
 
-First check your own tools: with neither a Bash nor a PowerShell tool, quote this to the user and stop: "on Windows without Git Bash, Claude Code's PowerShell tool must be on: it is on by default for claude.ai and Console accounts; on Bedrock, Vertex or Foundry, or with flag fetching off, set `CLAUDE_CODE_USE_POWERSHELL_TOOL=1`".
+First check your own tools: with neither a Bash nor a PowerShell tool, quote this to the user and stop: "on Windows, Claude Code's PowerShell tool must be on when its Bash tool is not: without Git Bash it is on unless `CLAUDE_CODE_USE_POWERSHELL_TOOL=0` is set; with Git Bash, a bare `Bash` deny rule or `--disallowedTools Bash` turns it off too, unless `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` is set".
 
 Then collect state with **one** call, `node "${CLAUDE_SKILL_DIR}/tools/state.mjs"` — read no file bodies, only its output (what exists, the spec's first line, plan box counts, statuses, `Resume at`, handoff sections 1-3, change count, rows that are on, the P9 row).
 
@@ -126,9 +126,9 @@ Projects with no UI (API, CLI, scripts) skip this stage.
 Before starting, run `node "${CLAUDE_SKILL_DIR}/tools/state.mjs" preflight`, then ask once, with its `install:` lines: **"Start the scaffold?"** (installs and git init). Even on resume it comes first; missing baseline answers come after. Go in order and keep whatever already exists (an existing `.gitignore` gains its lines). What goes in is set by the baseline scope (`reference/baseline.md` section B; empty cells are not built), the `## Scaffold` of each module that is on, and the per-form outputs (`reference/client-forms.md` section C).
 
 1. 'First commit' in `reference/baseline-scaffold.md`.
-2. Package manager init (B10 settings before installing) → lint and format (Biome/ruff) → type check (tsc strict, ty or mypy strict) → test runner → tie them into the gate `node scripts/check.mjs` (steps in `scripts/check.json`).
+2. Package manager init (B10 settings before installing) → lint and format (Biome/ruff) → type check (tsc strict, ty or mypy strict) → test runner → tie them into the gate `node scripts/check.mjs` (steps in `scripts/check.json`). If the OS refuses to run a tool (Application Control such as Windows Smart App Control blocks code that is unsigned and not yet known), switch to another tool for the same job and record why in an ADR.
 3. Create folders along the spec's module boundaries. Per boundary: an empty index, one test file (so the runner runs one test) and a boundary import check (`reference/baseline-scaffold.md`).
-4. `.gitignore` (language standard + `.superpowers/` + `.worktrees/` + `.env*` + `!.env.example` + `.DS_Store` `Thumbs.db` `desktop.ini`), `.env.example` (key names only, purpose in a comment), `.claude/settings.json` (`templates/claude-settings.json`).
+4. `.gitignore` (language standard + `.superpowers/` + `.worktrees/` + `.env*` + `!.env.example` + `.DS_Store` `Thumbs.db` `desktop.ini`), `.env.example` (key names only, purpose in a comment), `.claude/settings.json` (`templates/claude-settings.json`), with its hook script placed by `node "${CLAUDE_SKILL_DIR}/tools/place.mjs" cli-guard`.
 5. If a generator (`create-next-app`, …) was used, delete its boilerplate and wire the tokens: `reference/baseline-scaffold.md` 'Generator boilerplate'.
 6. Build the outputs and checks of the baseline and each module that is on, and tie them all into the gate from 2. Gate files, `ci.yml` and the secret-value hook: `reference/baseline-scaffold.md`. Native: `app.config.ts`, `eas.json` and the `eas-build` job in `ci.yml`.
 7. With a UI, put token swatches (color roles, type sizes, motion, focus) in both themes on an **empty component-kit screen** (dev only). From the first task on, register each component as it is built.

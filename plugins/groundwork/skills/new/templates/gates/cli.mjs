@@ -27,7 +27,7 @@ export const EXIT = Object.freeze({ setup: 2, refused: 3, person: 5, missing: 6,
 
 const PERSON_ONLY = 'person-only: hand this exact command to the person to run in their own terminal; do not retry it '
   + 'through tmux, screen, script, a new terminal window, ! or an edit of scripts/cli.json';
-const MINTTY = "Git Bash's window is not a terminal to Node: run it in Windows Terminal or PowerShell";
+const MINTTY = 'stderr is not a terminal here: in Git Bash, drop any stderr redirect, or, on a Git for Windows older than 2.47, run it in Windows Terminal or PowerShell';
 const BARE = 'with no known subcommand';
 
 // An entry matches a call by its command words and flags (see matches below).
@@ -514,9 +514,9 @@ export function classify(cli, args, row) {
 }
 
 /**
- * Whether a person-only command may run: never from Claude's shell (the marker present, even empty), never in Git
- * Bash's mintty window, never with stderr not a terminal. stdin and stdout are not looked at, so a redirect or a pipe
- * keeps working.
+ * Whether a person-only command may run: never from Claude's shell (the marker present, even empty), never with
+ * stderr not a terminal (in Git Bash a stderr redirect or a Git for Windows older than 2.47; that case gets its own
+ * hint). stdin and stdout are not looked at, so a redirect or a pipe of either keeps working.
  * @returns {{ ok: true } | { ok: false, reason: 'claude' | 'no-terminal' | 'mintty' }}
  */
 export function personGate({ env, stderrIsTTY, platform }) {
