@@ -249,6 +249,12 @@
         "to": "e2e/a11y.spec.ts"
       }
     ],
+    "back-spec": [
+      {
+        "from": "gates/back.spec.ts",
+        "to": "e2e/back.spec.ts"
+      }
+    ],
     "seo-spec": [
       {
         "from": "gates/seo.spec.ts",
@@ -305,6 +311,12 @@
       {
         "from": "gitattributes",
         "to": ".gitattributes"
+      }
+    ],
+    "scratch-ignore": [
+      {
+        "from": "scratch-gitignore",
+        "to": ".superpowers/.gitignore"
       }
     ]
   },

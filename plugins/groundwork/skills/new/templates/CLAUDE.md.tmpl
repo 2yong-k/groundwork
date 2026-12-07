@@ -48,7 +48,7 @@ Calls across a boundary go only through the interface file. Never import a bound
 - Shell: each command is one program, written the same for Bash and PowerShell: `node scripts/…` (the gate is `{{cmd_check}}`), `git …`, a package script or a stack tool. No `&&`, `||`, pipes, redirection, `NAME=value` prefixes or `cd`: pass paths as arguments or with `git -C`. Files are created with Write and changed with Edit, never through the shell.
 - Hooks: A new clone: run `node scripts/hooks.mjs` once (the gate also sets the hook path when it is unset).
 - Subagents: pick each one's model by risk — Opus for money · settlement · auth · secrets · migrations · on-chain calls · cross-cutting refactors and their reviews, Sonnet for low-risk or mechanical work, Haiku for chores that need no judgement; unsure → Opus.
-- Design (UI): values only from the variables generated from `design/tokens.json` (web `design/tokens.css` · native `design/theme.ts`). Follow the do/don't of `DESIGN.md`. A new component is built together with its states · empty state · loading and its kit entry.
+- Design (UI): values only from the variables generated from `design/tokens.json` (web `design/tokens.css` · native `design/theme.ts`). Follow the do/don't of `DESIGN.md`. A new component is built together with its states · empty state · loading and its kit entry. Overlays and finishing flows follow `DESIGN.md` 'Overlays and back': on the web each is an entry of `e2e/back.spec.ts`, otherwise a row of that section's table.
 {{module_rules}}
 
 {{docs_rules}}

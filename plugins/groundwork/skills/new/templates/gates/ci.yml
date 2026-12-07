@@ -56,6 +56,7 @@ jobs:
 
   # Web, PWA or webview shell only: uncomment this job. Keep the cmd_ placeholders out of it.
   # The browser build follows the Playwright version in the lockfile.
+  # An entry of e2e/back.spec.ts that needs the database: the e2e list first starts the local database the project's database tests use (with Supabase called directly, the db list's supabase start); this job then runs it in the runner's Docker; until then no check.json edit.
   # e2e:
   #   runs-on: ubuntu-24.04
   #   needs: check

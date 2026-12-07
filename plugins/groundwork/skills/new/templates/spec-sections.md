@@ -2,7 +2,7 @@
 Status: in use
 Date: YYYY-MM-DD
 
-For each module that is on, the spec must have the sections below. When calling brainstorming, pick only the sections of the modules that are on and pass them as the instruction "include this section in the spec". A spec with an empty section is not complete. For a server · API or a user-money front end, pass the 'Security — risky-feature table' section whatever the modules. Always pass the 'Hard rules · operating answers' section for the kickoff spec. If the stage 2 auth answer is 'needed', pass the 'Auth — session · permission lifetime' section too. A native app · webview shell, or a client that talks to a server (`reference/baseline.md` section B), passes the 'Client versions' section too.
+For each module that is on, the spec must have the sections below. When calling brainstorming, pick only the sections of the modules that are on and pass them as the instruction "include this section in the spec". A spec with an empty section is not complete. For a server · API or a user-money front end, pass the 'Security — risky-feature table' section whatever the modules. Always pass the 'Hard rules · operating answers' section for the kickoff spec. If the stage 2 auth answer is 'needed', pass the 'Auth — session · permission lifetime' section too. A native app · webview shell, or a client that talks to a server (`reference/baseline.md` section B), passes the 'Client versions' section too. With a UI, pass the 'Overlays and back' section too.
 
 ## Hard rules · operating answers
 - Write the stage 2 hard rules (never do these) exactly as given.
@@ -21,11 +21,12 @@ For each module that is on, the spec must have the sections below. When calling 
 
 ## Auth — session · permission lifetime
 - One verification point: HTTP · websockets · every call point that verifies on its own pass through the same verification function. A client SDK's block only hides the screen.
-- With an external auth provider, verify only with the provider's public keys (JWKS) and add no shared-secret verification path. A token whose auth is not finished (second factor · device-registration-pending scope) is refused by the server even when its signature is valid.
+- With an external auth provider, verify only with the provider's public keys (JWKS), or, in test mode only, with the public key of a key pair the test-mode server makes in memory, and add no shared-secret verification path. A token whose auth is not finished (second factor · device-registration-pending scope) is refused by the server even when its signature is valid.
 - Lifetime: an absolute session expiry (refreshing never takes it past this time from the first login). Allowlists · roles · API key revocation are read again on every request, not once at login.
 - Revocation: the path that cuts the sessions of one person · everyone and what survives the cut (refresh tokens · open websockets), and what to cut when the auth provider is breached. Disabling keys · sessions in incident runbook A uses this path.
 - When linking accounts with OAuth, bind `state` to the session that started it and check it in the callback.
 - Every path that takes an id checks on the server that the resource (wallet addresses · posts · threads included) belongs to the caller.
+- With a web UI, `e2e/back.spec.ts` signs in through test mode; other projects add no test-only route. Every route only test mode serves (the sign-in, and any that makes data for `prepare`) is a POST that answers 404 unless test mode is on and the environment name is local, both read on each request; it acts only on accounts this test-mode server created (their ids kept in memory) and only with a new user's rights, never crediting a balance or making a paid or confirmed money record; an entry that needs more rights or such data sets them from the test process in the e2e database, at the address the e2e run gives its server. With the app's own sessions or a provider run locally (Supabase), the route creates the account and sets its session through that code directly, with no key and no email, code or wallet step. With an outside provider that does not run locally, the test-mode server makes a key pair in memory when it starts, held once per process (on `globalThis`, since Next.js loads `proxy.ts` as its own module instance) and never written to a file, an env value or the repo; the route signs with it, and the one verification function picks its key set by mode with no fallback. Signed-in screens read sign-in state through one project hook fed by the server's session, a cookie that API calls carry in every mode (the provider's httpOnly cookie, or the app's own made after the server verifies the provider's token); the provider SDK signs in and acts for the wallet, and when it reports a user other than the session's, the client ends the server session, and a wallet action starts only while the SDK's user is the session's; the logout control reads that hook, and on the web the hook writes the `data-user` that the `pageshow` check of `DESIGN.md` 'Overlays and back' compares. The client never branches on test mode (no public test flag in the bundle). 1 test calls each test-only route with test mode off in the development and production modes, and with test mode on and the environment named staging, the e2e run's other values set: each answers 404, and a session signed by a fresh key is refused.
 
 ## P1 — Money flow and rounding points
 - Draw the path money comes in and goes out from start to end (who, where, in which unit).
@@ -33,7 +34,8 @@ For each module that is on, the spec must have the sections below. When calling 
 - Put every point where rounding happens in a table: point · direction (up/down) · who loses · the function used.
 - Pick one ratio scale (0..1 or 0..100) and convert only on screen.
 - Business values (fees · rewards · limits) in one table: where the value lives (one source) · copy to fix along with a change · deploy order.
-- Results of actions that move money: not sent · sent (unconfirmed) · confirmed, the three states and the user's screen in each.
+- Results of actions that move money: not sent · sent (unconfirmed) · confirmed, the three states and the user's screen in each; the record that guards 'once', the step that creates it, who may read it, what back, reload and a second tab show, and the server test of the fulfil step (ADR `numbers-and-units` 'How to verify').
+- Refund and return policy (when it sells): the countries it sells in and, for each, the refund, return and withdrawal rules the operator follows (deadline, partial refunds, who pays return shipping).
 
 ## P2 — States · deadlines · operator actions table
 - A state table of long-running flows: state · entry condition · deadline · what happens when the deadline passes.
@@ -82,6 +84,12 @@ For each module that is on, the spec must have the sections below. When calling 
 - Data-made pages: the publish rule (the groundwork:seo skill's CONTENT.md, section `Publish rule for data-made pages`) and the URL registry (pattern · data source · count · which pass).
 - Engines and measurement: engines per service language and verification, the sitemap plan, conversion events and where they are counted.
 - AI crawlers: the answer to question 4 and the date of the next yearly re-check.
+
+## Overlays and back
+- With a UI. The overlays and finishing flows (signup, login, logout, payment, password reset) this work plans: name · page · what back does · whether `e2e/back.spec.ts` reaches it, or why not and its hand check. A kickoff spec with none planned says "none planned yet".
+- With auth and a web UI: the test-mode sign-in e2e uses (what it creates; that no other mode or environment has it) and the local database the e2e run starts; its rules are in the 'Auth — session · permission lifetime' section.
+- With a webview shell: the web's home paths, where back leaves the app.
+- The living list is `e2e/back.spec.ts` on the web and the table at the end of `DESIGN.md` 'Overlays and back'; the rules are in that section (groundwork's original: `templates/DESIGN.md.tmpl`, same section).
 
 ## Client versions
 - A client that talks to a server: the client ids (one per app and platform: `web` · `ios` · `android`, a prefix for each extra app), what each build sends (store build number, code version), where the minimums live (a table, or a run-time config value with no DB), and that a person raises them through the Security fix steps of `docs/runbooks/release.md`.

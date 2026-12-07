@@ -12,7 +12,7 @@ The order for shipping to prod, checking what shipped, and rolling back when som
 {{deploy_order}}. Docs · public copy (API reference · change notices) change after prod runs that behavior. First confirm with section 3 which commit prod runs, and if prod is behind main, note that lag in the spec.
 
 ## 2. Ship
-Method: {{tag_deploy}}.
+Method: {{tag_deploy}}. On the first public deploy, do the "Before the first public deploy" lines of section 3 on staging or a preview first.
 
 1. [agent] The session goes first: settle the commit to ship as a 40-character sha — the commit staging runs (staging's `/health` `commit`), or with no staging, the main commit whose gate is green. After `git fetch`, check whether `origin/main` is that sha; if not, tell you that the commits after it are not in this release. Look at the migrations · environment keys changed since the last tag (`git diff --stat <last tag> <sha> -- <migrations folder> .env.example`). If there are any, show the order of sections 1 · 6 first. Also look for date · season constants baked into the code (e.g. `git grep -n -w -E "20[0-9]{2}" -- <source folder>`, excluding tests · generated files). If dates · seasons already past are left, show them to you.
 2. [agent] When you say to tag it, tag that sha: `git tag -a vX.Y.Z <sha> -m "…"`. Never delete or remake a version tag that already exists — if something needs fixing, it is a new version.
@@ -24,6 +24,7 @@ Method: {{tag_deploy}}.
 - The startup log has no errors, and the error count after the deploy (5xx · job failures) has not grown compared with before it.
 - (server that warms up at startup) Treat the rollout as finished when `ready` of `GET /health` is `true` — requests before that hit cold instances. Keep this line only in servers that warm up heavy initialization at startup.
 - (public search) Before the first public deploy and after it, run the groundwork:seo launch checklist. Keep this line only in projects with the search-visibility ADR.
+- (web UI) [you] Before the first public deploy (on staging or a preview) and after a deploy that changes the overlay helper, sign-in or logout: on a real phone, open an overlay and press back (Android Chrome) or swipe back (iOS Safari): it closes and the page stays; log out and press back: no signed-in screen; with a second signed-in tab open, log out in one, focus the other, then reload the login page: still signed out; sign in as another user and press back: no screen of the first user; walk the rows of `DESIGN.md` 'Overlays and back' 'Not in `e2e/back.spec.ts`'. Keep this line only in projects with a web UI.
 - If `commit` is `dev`, the deploy build did not put the sha in — do not roll back; fix section 7.
 - If anything is off, recommend section 4 to you. If everything matches, do the release-time docs tidy (closed specs · plans to `docs/archive/`, checking the `CLAUDE.md` Mistakes log lines) in one commit.
 

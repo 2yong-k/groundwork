@@ -37,14 +37,16 @@ export const HEAD_RE = /^>? ?(Status|Resume at):/;
 export const SOURCE_EXT = /\.(ts|tsx|js|jsx|mjs|py|go|rs|sol|java|kt|swift|rb)$/;
 export const PROFILE_ROW = /^\| P((10|[1-9])[^|]*\| yes |9 )/;
 
-const SKIPPED_DIRS = new Set(['node_modules', '.venv', '.git', '.worktrees']);
-const UNTRACKED_SKIPPED = new Set(['node_modules', '.venv', '.worktrees']);
+const SKIPPED_DIRS = new Set(['node_modules', '.venv', '.git', '.worktrees', '.superpowers', '.claude']);
+const UNTRACKED_SKIPPED = new Set(['node_modules', '.venv', '.worktrees', '.superpowers', '.claude']);
 // The names the Empty judgement passes over beside README and LICENSE: .git, the OS junk files, and what a
 // fresh folder holds before stage 1: Claude Code's own .claude (its "don't ask again" on stage 0's
-// first call writes .claude/settings.local.json), a GitHub clone's .gitignore and .gitattributes, an editor's .idea
-// or .vscode.
+// first call writes .claude/settings.local.json), .superpowers (the scratch folder superpowers and Claude sessions
+// write to before stage 1), a GitHub clone's .gitignore and .gitattributes, an editor's .idea or .vscode. Scripts
+// under .superpowers/ and .claude/ are never source.
 const EMPTY_NAMES = new Set([
-  '.git', '.DS_Store', 'Thumbs.db', 'desktop.ini', '.claude', '.gitignore', '.gitattributes', '.idea', '.vscode',
+  '.git', '.DS_Store', 'Thumbs.db', 'desktop.ini', '.claude', '.superpowers', '.gitignore', '.gitattributes', '.idea',
+  '.vscode',
 ]);
 const README_OR_LICENSE = /^(README|LICENSE)(\.[^.]+)?$/i;
 const DIR_LINES = ['docs/specs', 'docs/plans', 'docs/design', 'design', 'scripts', '.github/workflows', 'docs/adr'];
@@ -118,8 +120,9 @@ function filesUnder(cwd, rel) {
   return found.sort(byteCompare);
 }
 
-/** Source files under root, links not followed, the directories node_modules, .venv, .git and .worktrees skipped,
- *  the walk stopping once cap entries were visited (a download of a whole monorepo must not hang stage 0).
+/** Source files under root, links not followed, the directories node_modules, .venv, .git, .worktrees, .superpowers
+ *  and .claude skipped, the walk stopping once cap entries were visited (a download of a whole monorepo must not
+ *  hang stage 0).
  *  A directory that cannot be read (gone, not a directory, no access) counts as empty: this is a size estimate.
  *  @param {string} root  @param {{cap?: number}} [o]  @returns {{count: number, capped: boolean}} */
 export function walkSource(root, { cap = 5000 } = {}) {

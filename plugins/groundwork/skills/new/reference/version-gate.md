@@ -65,6 +65,7 @@ Not access control: a client can send any value; auth and RLS stay as they are. 
 - Hard, at launch and on `AppState` active: read, then the pure function, verbatim: `decideUpdate({ build, js }, row) → 'ok' | 'ota-now' | 'store'`: `build` below `min_build` → `store`; else `js` below `min_js` → `ota-now`; else `ok`; no row or no response → `ok`. A helper 426 runs the same.
 - `store`: blocking screen, one button: `itms-apps://apps.apple.com/app/id<id>` or `market://details?id=<package>`, ids from app config.
 - `ota-now`: blocking progress screen, `fetchUpdateAsync`, then `reloadAsync` only if it fetched a new update; none new, or none within 20 s → `store`; the runner takes the update functions and the wait as parameters.
+- The root layout always renders `<Slot />` (Expo Router throws on a navigation made before it mounts). One group layout under it holds every route, sign-in and modals included, and returns the `store` or `ota-now` screen in place of its `<Stack>`, so back has nothing to pop: Android back leaves the app and iOS has no back gesture there; a deep link opened meanwhile lands in that group and shows the screen again. A shell's WebView and its back handler are unmounted while a gate shows.
 - OTA off (user-money apps): `min_js` is never raised for its ids.
 - Webview shell: F for the shell's native build and own JS, E for the hosted web; nothing passes between them.
 

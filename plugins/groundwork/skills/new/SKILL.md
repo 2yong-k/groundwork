@@ -19,7 +19,7 @@ The user is a developer; language follows **Language** above. The rules in `refe
 
 If a superpowers: skill named here is not available, stop and ask the user to run /plugin install superpowers@claude-plugins-official.
 
-**Four principles.** ① Decisions come from the user, facts from the environment — never ask what files or tools can tell you. ② **Exactly one** question per message — never tack a side question such as "…and also tell me …" onto the end. Every question carries your recommended answer and the reason (`reference/conventions.md` `## Interview`). Exception: a **module message** (the baseline, each module that is on) puts a numbered list with recommended answers and reasons in one message and asks "as recommended, or just the numbers to change"; then follow up only the changed numbers, to the end. ③ Create no files before passing the approval gate that ends a stage (exception: `CONTEXT.md` and `docs/adr/` during interviews). ④ Commit what you made **right away** when its stage ends ("Commit rules" below) — commit without asking, but report what you committed with which message. Never push.
+**Four principles.** ① Decisions come from the user, facts from the environment — never ask what files or tools can tell you. ② **Exactly one** question per message — never tack a side question such as "…and also tell me …" onto the end. Every question carries your recommended answer and the reason (`reference/conventions.md` `## Interview`). Exception: a **module message** (the baseline, each module that is on) puts a numbered list with recommended answers and reasons in one message and asks "as recommended, or just the numbers to change"; then follow up only the changed numbers, to the end. ③ Create no files before passing the approval gate that ends a stage (exception: `CONTEXT.md`, `docs/adr/` and `docs/research/` during interviews). ④ Commit what you made **right away** when its stage ends ("Commit rules" below) — commit without asking, but report what you committed with which message. Never push.
 
 ## 0. State check (always first)
 
@@ -72,7 +72,7 @@ An argument after `/groundwork:new` is the first answer to **Purpose**; start fr
 3. **Three core scenarios** — what users do, as verbs. If these three fail, the project has failed.
 4. **Out of scope** — state what this round will not do (offer candidates such as payments, i18n, mobile app, admin to choose from).
 5. **Done criteria** — what state means v1 is finished? Make it measurable.
-6. **Constraints** — deadline, platform (web/mobile/CLI/API), deploy target, budget (how far paid services are allowed), existing assets (design, data, domain).
+6. **Constraints** — deadline, platform (web/mobile/CLI/API), deploy target, budget (how far paid services are allowed), existing assets (design, data, domain; notes: conventions `## Outside material`).
 
 When a term comes up, record it on the spot in the `CONTEXT.md` glossary as `reference/conventions.md` `## Glossary and ADRs` says (the signal is the moment one thing gets two names).
 
@@ -99,7 +99,7 @@ A resume skips 1 and every slot that already has an ADR in `docs/adr/` (modules,
 | Kind | Recommended default (per the engineering rules) |
 |---|---|
 | Web app | Next.js App Router · React · TypeScript strict · pnpm · Biome · Tailwind (tokens as CSS variables) · Playwright e2e |
-| Native app | Expo · React Native · TypeScript strict · pnpm · Biome · EAS Build/Submit/Update · device e2e (Maestro or similar) |
+| Native app | Expo · Expo Router · React Native · TypeScript strict · pnpm · Biome · EAS Build/Submit/Update · device e2e (Maestro or similar) |
 | API server | NestJS + TypeScript strict + Jest, or FastAPI + Python 3.12 + uv + ruff + pytest |
 | Scripts / data | Python 3.12 + uv + ruff + pytest |
 | CLI | TypeScript (tsx) or Python — same tools as above |

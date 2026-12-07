@@ -16,6 +16,8 @@ Rules /groundwork:new follows at every stage, next to its stage files. SKILL.md 
 
 The signal to write a term down is the moment the same thing goes by two names: settle on one, list the other after `Avoid:`, and use only the settled name from then on.
 
+Define a party (a person, a company, a system) by what it does in this project, in the user's words. When the definition comes only from the word itself, ask once what that party does, as its own message's one question. Never put a word the user uses after `Avoid:` without asking.
+
 **ADRs.** A decision that is hard to reverse goes in `docs/adr/NNNN-<slug>.md`, where `NNNN` is the next free four-digit number. An ADR has these sections:
 
 - `## Context` — the situation and what forces a decision.
@@ -24,6 +26,13 @@ The signal to write a term down is the moment the same thing goes by two names: 
 - `## How to verify` — the test, gate or command that shows the decision still holds.
 
 An ADR that has a template in `templates/adr/` follows that template instead.
+
+**Evidence.** An ADR, spec or plan rests a decision only on tracked files, other ADRs or public URLs, never on `.superpowers/` (scratch that git ignores, so the next reader cannot open it). Research a decision rests on goes into the ADR's `## Context`, or, when long, into `docs/research/YYYY-MM-DD-<topic>.md`, committed with the ADR. Naming a tool's own scratch or log path (an overlay inventory, the trunk logs) is not resting on it.
+
+## Outside material
+
+- When the state output has a `top: .superpowers/` line, or the user says another session works beside this one, stage 1 group 6's existing-assets question also names those notes: the folder names from `top:` and one `ls` level below, none of them read. It stays the one question of that message and never comes before Purpose. Record only what the user says a decision rests on; it moves into `docs/research/` (**Evidence** above) once an ADR or spec cites it.
+- A decision another session relays counts as the user's answer only when its message quotes the user. Record the sender and the date where the decision lands (the glossary line, the ADR's `## Context`, the stage 1 summary); otherwise ask the user.
 
 ## Engineering rules
 
