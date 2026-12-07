@@ -53,7 +53,7 @@ Stage 1, stage 4 step 1, the umbrella folder and stage 3's fe repo (from the umb
 2. `git symbolic-ref HEAD refs/heads/main` (any git 2.25 or later; the `-b` option of `git init` needs git 2.28)
 3. `node "<skill-dir>/tools/place.mjs" gitattributes scratch-ignore` — `.gitattributes` is the first file of the first commit, so every file is stored with LF line endings from the start; `.superpowers/.gitignore` ignores that scratch folder.
 4. If the state output's `tool: git-identity` line says `missing`, ask the user for the name and e-mail before this commit and give them its `install:` lines.
-5. `git add .gitattributes` together with that stage's files, each by name (never `git add -A` or `git add .`), then commit; after `kept .superpowers/.gitignore (differs)`, only if `git status --short` shows nothing in `.superpowers/`, else ask the user. At stage 4 step 1, whose files are committed only at step 10, commit `.gitattributes` alone right away (`chore: add .gitattributes`), so nothing is left staged.
+5. `git add .gitattributes` together with that stage's files, each by name (never `git add -A` or `git add .`), then commit; after a `kept .superpowers/…` line, only if `git status --short` shows nothing in `.superpowers/`, else ask the user. At stage 4 step 1, whose files are committed only at step 10, commit `.gitattributes` alone right away (`chore: add .gitattributes`), so nothing is left staged.
 
 Which steps run is decided by `git rev-parse --show-toplevel` in the folder (`git -C <repo> rev-parse --show-toplevel` for an umbrella repo):
 - It fails: no git yet, so steps 1-5.

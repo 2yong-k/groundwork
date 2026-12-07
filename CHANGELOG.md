@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.1.4 — 2026-12-07
+
+- A session that ends in stages 1-3 (you say so, a context or usage notice asks for it, or the work stops at a boundary) now writes `docs/plans/handoff.md`, commits it as `docs: hand off stage <N>` together with the ADRs so far, `CONTEXT.md`, `docs/research/`, a draft spec and the design direction sheet (once the project has a git; before stage 1's first commit they stay on disk), and tells you to type `/clear`, then `/groundwork:new`. This comes before a handoff skill's own place, format and commit message. The next session removes the handoff in its first commit after the step the handoff names is done and every answer the handoff carries sits in a file (an ADR, `CONTEXT.md`, a draft spec, `DESIGN.md`) or you have dropped it; an earlier commit leaves it in place, and another cut rewrites it. An overlay still resumes from its plan's `Resume at` line.
+- Stage 0 no longer reads `docs/plans/handoff.md` as a plan, so a handoff beside a stage 1 or stage 2 folder no longer sends the project on to a later stage. In a single repo it now reads the handoff first at every stage, tells you what the handoff waits on from you, and starts at its next step unless the files show that step done or an active plan says otherwise.
+- The stage 2 hard rules get their own ADR, `docs/adr/NNNN-hard-rules.md`, right after you give them, and in a multi-week project the operating answers get `docs/adr/NNNN-operating-answers.md`; the spec copies both.
+- Design interview answers given before the direction is locked are kept word for word in the handoff when the session is cut there.
+- Several small decisions on one topic, such as the fields of one record or the states of one flow, may come in one numbered message; two topics are still two messages.
+- Before a recommendation, Claude checks it against `CONTEXT.md` and the ADRs and says where it departs from one, and marks each outside fact it rests on (a price, a quota, how an API behaves) as checked, with its source, or unchecked. The first time it uses a stage number, an ID or an acronym with you, it says what it is, and it calls the product by your word for it, recorded in the glossary.
+- While `/groundwork:new` runs, a committed ADR changes only by an `Amended (YYYY-MM-DD): <what changed> — <who decided>` line at its end; a reversal is a new ADR, and the old one is marked superseded. A table an ADR keeps as a register is edited in place.
+- While `/groundwork:new` runs, when a security review comes up, Claude asks you to type `/groundwork:security-audit` at the security checkpoints and never proposes or runs another review in its place.
+- `.superpowers/.ignore` holding `!*` is placed beside `.superpowers/.gitignore`, so a search inside the scratch folder finds its notes again; both files stay ignored, and a plain search from the project's top still skips the folder. Until the root `.gitignore` holds `.superpowers/` (stage 4 adds it; in an overlay, the plan's first task), a search from the top that includes hidden files, as Claude's own search does, lists the notes too. In an overlay onto a project that runs Biome, some Biome releases also read `.superpowers/.ignore` and may lint the scratch notes until then; add `.superpowers/` to the root `.gitignore` first if a lint run lists them.
+- Stage 0's change count now counts each untracked file rather than each untracked folder (a nested repo still counts once; installed `node_modules` and `.venv` folders are left out), and only under the folder it runs in.
+- The pointers at groundwork's CHANGELOG in `CLAUDE.md`, the baseline and the migration notes now name its public URL, https://github.com/2yong-k/groundwork/blob/main/CHANGELOG.md.
+- The skill now says that the `reference/` and `templates/` it names are in its own folder.
+
+### A project made with 1.1.3 or earlier
+
+- `.superpowers/.ignore` holding `!*`: the next `/groundwork:new` places it in the folder it runs in (or create it, or ask Claude to place groundwork's `scratch-ignore` files). In an umbrella it does not reach the repos: create it beside each repo's `.superpowers/.gitignore` too, or ask Claude to place groundwork's `scratch-ignore` files in each repo. A project made with 1.1.2 or earlier takes 1.1.3's step first.
+- A project with a git, before stage 4, with ADRs that are not committed: commit them with `CONTEXT.md` now, or let the next session's cut do it.
+- A handoff kept elsewhere (such as `.superpowers/handoff.md`): move what it holds into `docs/plans/handoff.md` under the numbered sections of groundwork's handoff template (or ask Claude to), and start the next session with `/groundwork:new`.
+- Optionally, put the URL above into the "This skeleton is from" line of `CLAUDE.md`.
+
 ## 1.1.3 — 2026-12-07
 
 - A folder that holds only `.claude/` and `.superpowers/` (the scratch folder Claude sessions and superpowers write to) starts as a new project, not an overlay: files under those two folders that git does not track, scripts included, no longer count as source.

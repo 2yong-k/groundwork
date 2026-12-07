@@ -317,6 +317,10 @@
       {
         "from": "scratch-gitignore",
         "to": ".superpowers/.gitignore"
+      },
+      {
+        "from": "scratch-dotignore",
+        "to": ".superpowers/.ignore"
       }
     ]
   },

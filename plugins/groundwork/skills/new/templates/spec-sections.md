@@ -7,7 +7,7 @@ For each module that is on, the spec must have the sections below. When calling 
 ## Hard rules · operating answers
 - Write the stage 2 hard rules (never do these) exactly as given.
 - The alert mail address (baseline answer 3). If P8 is on, the answers on the ledger · handoff · heavy-command lock and the cap on concurrent agents · push bundles and the CI minutes budget.
-- Answers without an ADR live only here once the session is cut. The stage 4 `CLAUDE.md` and the stage 5 ledger · handoff read them from here.
+- Copy the hard rules and the P8 answers from the `hard-rules` and `operating-answers` ADRs (stage 2 steps 10-11). The stage 4 `CLAUDE.md` and the stage 5 ledger · handoff read them from here.
 
 ## Security — risky-feature table
 - Risky feature = moving money · assets · changing permissions · exporting or deleting data in bulk · automation that sends outward with no person involved.

@@ -50,6 +50,7 @@ const EMPTY_NAMES = new Set([
 ]);
 const README_OR_LICENSE = /^(README|LICENSE)(\.[^.]+)?$/i;
 const DIR_LINES = ['docs/specs', 'docs/plans', 'docs/design', 'design', 'scripts', '.github/workflows', 'docs/adr'];
+const HANDOFF = 'docs/plans/handoff.md';
 const MANIFESTS = ['package.json', 'pyproject.toml', 'Makefile'];
 const OVERLAY_PLAN = /^\d{4}-\d{2}-\d{2}-overlay\.md$/;
 const OPEN_BOX = new RegExp(`^${BOX} \\]`);
@@ -182,12 +183,19 @@ function statusRecords(dir, envOf, extra = [], allowed = [0]) {
   return records;
 }
 
-/** The number of records in `git status --porcelain=v1 -z` of dir: 0 with no work tree or no git. A git that
- *  refuses the repository throws SetupError.
+/** The number of records in `git status --porcelain=v1 -z` under dir (the . pathspec keeps a git top above dir
+ *  out): 0 with no work tree or no git. A git that refuses the repository throws SetupError. Untracked files are
+ *  counted one by one and a nested repo stays one record; installed node_modules and .venv folders are left out,
+ *  because stage 4 installs them before its .gitignore exists. GIT_LITERAL_PATHSPECS is dropped (in any case of
+ *  the name, as win32 reads it): it would read the exclude pathspecs as file names.
  *  @param {string} dir  @param {() => NodeJS.ProcessEnv | null} envOf  gitEnv, null when git is not found
  *  @returns {number} */
 export function countChanges(dir, envOf) {
-  return statusRecords(dir, envOf).length;
+  const globEnv = () => {
+    const env = envOf();
+    return env === null ? null : Object.fromEntries(Object.entries(env).filter(([name]) => name.toUpperCase() !== 'GIT_LITERAL_PATHSPECS'));
+  };
+  return statusRecords(dir, globEnv, ['--untracked-files=all', '--', '.', ':(exclude,glob)**/node_modules/**', ':(exclude,glob)**/.venv/**']).length;
 }
 
 function kindOf({ cwd, topNames, claude, profile, src }) {
@@ -208,16 +216,17 @@ function overlayPlanLines(cwd) {
   });
 }
 
+// The handoff-1-3: block shows the handoff; listing it among the plans made stage 0 read it as one.
 function dirLines(cwd) {
   return DIR_LINES.flatMap((d) => {
-    const names = orAbsent(() => listNames(inCwd(cwd, d))) ?? [];
+    const names = (orAbsent(() => listNames(inCwd(cwd, d))) ?? []).filter((n) => `${d}/${n}` !== HANDOFF);
     if (names.length === 0) return [`dir ${d}: (none)`];
     return names.map((n) => `dir ${d}: ${n}${isDir(inCwd(cwd, `${d}/${n}`)) ? '/' : ''}`);
   });
 }
 
 function planBoxLines(cwd) {
-  return filesUnder(cwd, 'docs/plans').map((file) => {
+  return filesUnder(cwd, 'docs/plans').filter((file) => file !== HANDOFF).map((file) => {
     const fences = outsideFences(docLines(cwd, file));
     const open = fences.kept.filter((l) => OPEN_BOX.test(l.text)).length + (fences.unclosed === null ? 0 : 1);
     const done = fences.kept.filter((l) => DONE_BOX.test(l.text)).length;
@@ -234,7 +243,7 @@ function headLines(cwd, roots) {
 
 // Sections 1 to 3 of the handoff, as awk '/^## /{on=/^## [123]\./} on' printed them.
 function handoffLines(cwd) {
-  const doc = docLines(cwd, 'docs/plans/handoff.md');
+  const doc = docLines(cwd, HANDOFF);
   if (doc === null) return [];
   let on = false;
   const kept = doc.filter((l) => {
@@ -242,6 +251,18 @@ function handoffLines(cwd) {
     return on;
   });
   return ['handoff-1-3: begin', ...kept, 'handoff-1-3: end'];
+}
+
+// A .superpowers/.gitignore with no .ignore beside it (a project made before groundwork placed both) hides the notes
+// from a search inside the folder; place.mjs scratch-ignore adds the .ignore. Only where place does not refuse: at the
+// top of a git (rg reads no .gitignore outside one) and in a real folder (a link may leave the top). Not before an
+// overlay: its analysis is read-only, and its plan commit places it. A link or folder at .ignore is kept by place, so
+// it counts as there.
+function scratchIgnoreLines(cwd, { kind, worktree }) {
+  if (kind === 'overlay-candidate' || worktree === 'none' || !childHas(inCwd(cwd, '.git'))) return [];
+  const scratchDir = inCwd(cwd, '.superpowers');
+  if (!isDir(scratchDir) || !childFile(path.join(scratchDir, '.gitignore'))) return [];
+  return inChild(() => lstatSync(path.join(scratchDir, '.ignore'))) === null ? ['scratch-ignore: missing'] : [];
 }
 
 function repoLines(cwd, envOf) {
@@ -299,10 +320,11 @@ export function defaultLines(cwd, { worktree, envOf }) {
     `profile: ${profile ? 'yes' : 'no'}`,
     ...context.filter((l) => PROFILE_ROW.test(l)).map((l) => `profile-on: ${l}`),
     ...topNames.map((n) => `top: ${n}${isDir(inCwd(cwd, n)) ? '/' : ''}`),
+    ...scratchIgnoreLines(cwd, { kind, worktree }),
     ...dirLines(cwd),
     ...specs.map(([file, doc]) => `spec-first-line ${file}: ${doc[0]}`),
     ...planBoxLines(cwd),
-    ...headLines(cwd, ['docs/plans', 'docs/specs']),
+    ...headLines(cwd, ['docs/plans', 'docs/specs']).filter((l) => !l.startsWith(`head ${HANDOFF}: `)),
     ...handoffLines(cwd),
     `changes: ${changes}`,
     ...(kind === 'umbrella' ? [...repoLines(cwd, envOf), `umbrella-dirty: ${changes}`] : []),

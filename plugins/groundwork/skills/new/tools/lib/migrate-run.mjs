@@ -43,6 +43,7 @@ const USAGE = 'usage: node "<skill-dir>/tools/migrate.mjs" plan | apply | undo';
 const MODES = ['plan', 'apply', 'undo'];
 /** The subject of each git's move commit. */
 export const SUBJECT = MOVE_SUBJECT;
+const CHANGELOG_URL = 'https://github.com/2yong-k/groundwork/blob/main/CHANGELOG.md';
 const PLAN_HEAD = 'migrate: plan (nothing has changed)';
 const THEN = 'Then type /groundwork:new again.';
 const MANIFEST = fileURLToPath(new URL('../../templates/gates/manifest.json', import.meta.url));
@@ -2026,7 +2027,7 @@ function messageOf(g, record) {
   return [SUBJECT, '', `Carried from ${rev} to groundwork 1.1.0: ${carried}.`,
     ...(edited.length > 0 ? edited : ['Edited scripts carried: none']),
     ...(left.length > 0 ? left : ['User scripts left alone: none']),
-    `Other changes since ${rev} are not carried; read groundwork's CHANGELOG.`, ''].join('\n');
+    `Other changes since ${rev} are not carried; read groundwork's CHANGELOG at ${CHANGELOG_URL}.`, ''].join('\n');
 }
 
 // The commit to run: a command when its words can be typed in every shell, else the same in words.

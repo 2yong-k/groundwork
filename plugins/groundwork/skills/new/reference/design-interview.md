@@ -2,6 +2,8 @@
 
 If you came into this stage by resuming, the stage 0 five-line report must come first in the same message, above the first question. If you have not written the report yet, write it now, then ask.
 
+If the session is cut before the lock gate, the answers so far go into the handoff word for word (`reference/conventions.md` `## Session cut`).
+
 ## A. Eight interview questions (one per message, each with a recommended answer + reason)
 
 1. **Tone in 3 words** — if this product were a person, what impression would it give? E.g. "precise · quiet · solid". Draw the recommendation from the stage 1 users and scenarios.
