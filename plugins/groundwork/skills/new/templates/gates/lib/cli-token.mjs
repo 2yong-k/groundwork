@@ -211,6 +211,11 @@ export function tokenRow(root, argv) {
 }
 
 const WAITING = 'a store prompt may be waiting';
+// Windows shows no store prompt: a read or write that times out there is PowerShell that did not finish.
+const SLOW = `PowerShell did not finish in ${READ_TIMEOUT_MS / 1000} s`;
+/** The detail of a read's or write's SetupError: its message, or for a timeout WAITING (SLOW on Windows). */
+const failDetail = (err, platform) => (!err.message.endsWith(`timed out after ${READ_TIMEOUT_MS} ms`) ? err.message
+  : platform === 'win32' ? SLOW : WAITING);
 const CONSTRAINED = 'PowerShell runs in Constrained Language Mode';
 const NODE_DEBUG = 'NODE_DEBUG is set';
 const missing = () => ({ ok: false, reason: 'missing', detail: 'not found' });
@@ -402,7 +407,7 @@ export function readToken(row, { platform = process.platform, spawn = capture, k
     else read = readSecretService(row.item, spawn);
   } catch (err) {
     if (err?.name !== 'SetupError') throw err;
-    return unavailable(err.message.endsWith(`timed out after ${READ_TIMEOUT_MS} ms`) ? WAITING : err.message);
+    return unavailable(failDetail(err, platform));
   }
   if (typeof read !== 'string') return read;
   if (read === '' || /[\r\n\0]/.test(read)) return unavailable('bad value');
@@ -464,9 +469,7 @@ const LINUX_FIX = 'install libsecret-tools and gnome-keyring and run inside a D-
   + '(WSL: enable systemd or use dbus-run-session)';
 
 function storeFix(detail, platform) {
-  if (detail === WAITING && platform === 'win32') {
-    return 'PowerShell did not finish in 30 s, as a first-run compile or an antivirus scan can make it; run it again';
-  }
+  if (detail === SLOW) return 'a first-run compile or an antivirus scan can make it that slow; run it again';
   if (detail === WAITING) return "answer or close the store's prompt on your desktop, then run it again";
   if (detail === NODE_DEBUG) {
     return "unset NODE_DEBUG and run it again: Node's debug output prints a child's environment, the token with it";
@@ -557,7 +560,7 @@ export function storeToken(cli, row, value, { platform = process.platform, spawn
     failed = platform === 'darwin' ? writeDarwin(value, built.line, spawn) : writeWindows(row, value, spawn);
   } catch (err) {
     if (err?.name !== 'SetupError') throw err;
-    return cannot(err.message.endsWith(`timed out after ${READ_TIMEOUT_MS} ms`) ? WAITING : err.message);
+    return cannot(failDetail(err, platform));
   }
   if (failed !== null) return cannot(failed);
   const back = readToken(row, { platform, spawn, keychain });

@@ -5,7 +5,8 @@
 // back'. No case skips: an entry this run cannot reach is a row of that section's table instead.
 // An overlay with another closing control (Apply, Done) is listed once more with `close` set to that control.
 // `fill` ends with any confirm overlay or menu that holds the finishing control already open; `back` is where the form
-// page sends a finished user (a logout entry sets it to the login URL).
+// page sends a finished user (a logout entry sets it to the login URL, allowing a query the guard adds, such as
+// `?next=`).
 // A flow reached by a link from another form sets `via`, which starts from a page before the first form (default START)
 // and adds exactly one entry; more fails with 'a link between forms pushed an entry'.
 // An overlay with a link or a save that leaves the page is also listed once as a flow: `form` is its page, `fill` opens

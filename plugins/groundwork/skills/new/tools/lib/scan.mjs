@@ -253,16 +253,24 @@ function handoffLines(cwd) {
   return ['handoff-1-3: begin', ...kept, 'handoff-1-3: end'];
 }
 
+// Whether dir's .superpowers is a real folder holding a .gitignore file with nothing (lstat) at .ignore.
+function ignoreMissing(dir) {
+  const scratchDir = path.join(dir, '.superpowers');
+  if (!isDir(scratchDir) || !childFile(path.join(scratchDir, '.gitignore'))) return false;
+  return inChild(() => lstatSync(path.join(scratchDir, '.ignore'))) === null;
+}
+
 // A .superpowers/.gitignore with no .ignore beside it (a project made before groundwork placed both) hides the notes
 // from a search inside the folder; place.mjs scratch-ignore adds the .ignore. Only where place does not refuse: at the
 // top of a git (rg reads no .gitignore outside one) and in a real folder (a link may leave the top). Not before an
 // overlay: its analysis is read-only, and its plan commit places it. A link or folder at .ignore is kept by place, so
-// it counts as there.
+// it counts as there. In an umbrella, each repo folder (a real folder, not a dot folder, holding its own .git) gets a
+// `missing in <repo>` line after the cwd's, in byte order: place --to <repo> from the umbrella's top writes there.
 function scratchIgnoreLines(cwd, { kind, worktree }) {
   if (kind === 'overlay-candidate' || worktree === 'none' || !childHas(inCwd(cwd, '.git'))) return [];
-  const scratchDir = inCwd(cwd, '.superpowers');
-  if (!isDir(scratchDir) || !childFile(path.join(scratchDir, '.gitignore'))) return [];
-  return inChild(() => lstatSync(path.join(scratchDir, '.ignore'))) === null ? ['scratch-ignore: missing'] : [];
+  const repos = kind !== 'umbrella' ? [] : readdirSync(cwd).sort(byteCompare)
+    .filter((n) => !n.startsWith('.') && isDir(inCwd(cwd, n)) && childHas(inCwd(cwd, `${n}/.git`)) && ignoreMissing(inCwd(cwd, n)));
+  return [...(ignoreMissing(cwd) ? ['scratch-ignore: missing'] : []), ...repos.map((n) => `scratch-ignore: missing in ${n}`)];
 }
 
 function repoLines(cwd, envOf) {

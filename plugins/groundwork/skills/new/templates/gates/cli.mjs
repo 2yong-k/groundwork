@@ -122,7 +122,7 @@ export const PERSON_FLOOR = Object.freeze({
     entry(['install']), entry(['i']), entry(['integration', 'add']), entry(['integration', 'install']),
     entry(['env', 'list'], ['--json']), entry(['env', 'ls'], ['--json']), entry(['env', 'list'], ['--format']),
     entry(['env', 'ls'], ['--format']), entry(['env', 'list'], ['-F']), entry(['env', 'ls'], ['-F']),
-    entry(['build'], ['--yes']), entry(['build'], ['-y']),
+    entry(['build'], ['--yes']), entry(['build'], ['-y']), entry(['build'], ['--deployment']),
   ),
   flyctl: list(
     entry(['ssh']), entry(['sftp']), entry(['console']), entry(['machine', 'exec']), entry(['machines', 'exec']),

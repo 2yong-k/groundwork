@@ -25,7 +25,7 @@
     "source": "templates/docs/handoff.md",
     "old": "<!-- Only what is not in the ledger, as [short name] one-line summary → owner doc §. Open ledger rows are not copied here; get them with rg '^\\| [A-Z]+-[0-9]+ .*\\| (open|active|verifying|on hold)[^|]*\\|$' docs/ledger.md. Do not point at an earlier version (no \"the rest is in handoff N\"). Parallel sessions write only in the plan head's `Resume at`; one main session merges them into this document. -->",
     "new": [
-      "<!-- Only what is not in the ledger, as [short name] one-line summary → owner doc §. Open ledger rows are not copied here; get them with `node scripts/trunk.mjs ledger`. Do not point at an earlier version (no \"the rest is in handoff N\"). Parallel sessions write only in the plan head's `Resume at`; one main session merges them into this document. -->"
+      "<!-- Only what is not in the ledger, as [short name] one-line summary → owner doc § (a tracked file). Open ledger rows are not copied here; get them with `node scripts/trunk.mjs ledger`. Do not point at an earlier version (no \"the rest is in handoff N\"). Parallel sessions write only in the plan head's `Resume at`; one main session merges them into this document. -->"
     ],
     "why": "The open ledger rows come from the ledger command of the trunk script instead of a typed ripgrep pattern."
   },

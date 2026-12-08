@@ -330,11 +330,15 @@ const CTRL_C = '\u0003';
 const QUIET_MS = 150;
 // Input that never goes quiet (a held key) still ends the prompt.
 const DRAIN_MAX_MS = 2000;
+// The refusal when more than CR or LF came after the Enter that ends the value.
+const MORE = 'more input came right after Enter (a paste of several lines or a key typed after it); '
+  + 'enter the value alone';
 
 /**
  * A raw-mode prompt on stderr that shows nothing: Enter ends it, Backspace removes the last character, Ctrl-C gives
- * null. Input after the Enter or Ctrl-C is read and dropped until it is quiet for 150 ms (2 s at most); a paste with
- * text after the Enter is refused. The terminal is back in its normal mode, with a newline on stderr, once it settles.
+ * null. Input after the Enter or Ctrl-C is read and dropped until it is quiet for 150 ms (2 s at most); any character
+ * but CR or LF after the Enter (a paste of several lines, or a key typed in that time) is refused. The terminal is
+ * back in its normal mode, with a newline on stderr, once it settles.
  * @param {NodeJS.ReadStream} input a terminal
  * @param {string} prompt
  * @returns {Promise<string | null>}
@@ -366,8 +370,7 @@ export function promptHidden(input, prompt) {
     const drained = () => {
       const value = last === CTRL_C ? null : chars.join('');
       chars.length = 0;
-      // A paste of several lines held more than the token.
-      if (more) settle(() => reject(new SetupError('the paste held more than one line; copy only the token')));
+      if (more) settle(() => reject(new SetupError(MORE)));
       else settle(() => resolve(value));
     };
     const onData = (text) => {
@@ -387,8 +390,9 @@ export function promptHidden(input, prompt) {
       if (left <= 0) drained();
       else timer = setTimeout(drained, Math.min(QUIET_MS, left));
     };
-    // A value cut short would be used as if whole.
-    const onEnd = () => settle(() => reject(new SetupError('the input ended before Enter')));
+    // A value cut short would be used as if whole; one that ends during the drain is refused too.
+    const ended = () => (ENTER.has(last) ? 'the input ended right after Enter' : 'the input ended before Enter');
+    const onEnd = () => settle(() => reject(new SetupError(ended())));
     const onError = (err) => settle(() => reject(err));
     process.stderr.write(prompt);
     input.setEncoding('utf8');

@@ -2,14 +2,15 @@
 // PowerShell calls, with the hook input as JSON on stdin.
 // It applies this project's own Bash deny rules (the Bash(...) entries of permissions.deny in .claude/settings.json
 // beside this scripts folder) to every simple command the call would run in another spelling: inside bash -c,
-// cmd /c, pwsh -Command or -EncodedCommand, Start-Process, eval or Invoke-Expression, in text that a shell, cmd or
-// Invoke-Expression runs from its stdin (a here-document, a here-string, echo or a quoted string piped into one that
-// names no command string or script), past env, sudo, xargs, timeout and like prefixes, and a program named by a
-// path, in upper case or with an .exe or .cmd suffix. Data is not read as commands: quoted strings, comments, case
-// patterns, sh arrays, and here-document bodies, here-strings and piped text that nothing runs as code (the $( ) and
-// backticks in those bodies still are). A call whose text names CLAUDE_CODE_CHILD_SESSION, or that runs env -i, is
-// refused too: that variable marks Claude's shell for the account CLI wrapper (scripts/cli.mjs). A refusal is the
-// PreToolUse deny JSON on stdout with its reason, which Claude sees.
+// cmd /c, pwsh -Command or -EncodedCommand, Start-Process, eval or Invoke-Expression (a quoted string in parentheses
+// too), in text that a shell, cmd or Invoke-Expression runs from its stdin (a here-document, a here-string, what echo
+// or printf prints or a quoted string piped into one that names no command string or script), past env, sudo, xargs,
+// timeout and like prefixes, and a program named by a path, in upper case or with an .exe or .cmd suffix. Data is not
+// read as commands: quoted strings, comments, case patterns, sh arrays, and here-document bodies, here-strings and
+// piped text that nothing runs as code (the $( ) and backticks in those bodies still are). A call whose text names
+// CLAUDE_CODE_CHILD_SESSION, or that runs env -i, exec -c or Start-Process -UseNewEnvironment (each starts a program
+// without it), is refused too: that variable marks Claude's shell for the account CLI wrapper (scripts/cli.mjs). A
+// refusal is the PreToolUse deny JSON on stdout with its reason, which Claude sees.
 // It is an accident guard, not a boundary: a script file, a Node one-liner or an edit of the settings gets past it.
 // Exit: always 0. Any failure (unreadable input, no settings, a throw) prints nothing, and the deny rules still stand.
 // Node stdlib only; importing it runs nothing and prints nothing.
@@ -249,17 +250,35 @@ const endWord = (st) => {
 // flow into it (the stage before it, or what a group's commands hand on).
 const stream = (up) => ({ texts: [], ups: up === null ? [] : [up] });
 
-// sh programs that print their words, so that piped into a shell they run as code (printf's \n is a newline).
-const PRINTS = new Map([['echo', (w) => w.slice(dropOptions(w, 0, NO_VALUES)).join(' ')],
-  ['printf', (w) => w.join(' ').replaceAll('\\n', '\n')]]);
+// A printf format that only prints its arguments: %s, %b, blanks and \n.
+const PRINTF_PLAIN = /^(?:%[sb]|[ \t]|\\n)+$/;
 
-/** sh: the text a command adds to its stream, its here-string or what echo or printf prints, or null. */
+/** What printf prints, past a leading --: with a format of PRINTF_PLAIN, its arguments joined by blanks and then one
+ *  per line (the format may hold a \n per argument or none); else every word. printf's \n is a newline. */
+function printfText(words) {
+  const w = words[0] === '--' ? words.slice(1) : words;
+  const args = w.length > 1 && PRINTF_PLAIN.test(w[0]) ? w.slice(1) : null;
+  const text = args === null ? w.join(' ') : `${args.join(' ')}\n${args.join('\n')}`;
+  return text.replaceAll('\\n', '\n');
+}
+
+// sh programs that print their words, so that piped into a shell they run as code.
+const PRINTS = new Map([['echo', (w) => w.slice(dropOptions(w, 0, NO_VALUES)).join(' ')], ['printf', printfText]]);
+// Builtins that run the program they name: command (not with -v or -V, see stripCommand) and builtin.
+const PRINT_PREFIXES = new Set(['command', 'builtin']);
+
+/** sh: the text a command adds to its stream, its here-string or what echo or printf prints (past command and
+ *  builtin), or null. */
 function stdinText(words, dialect) {
   if (dialect !== 'sh') return null;
   const k = words.indexOf('<<<');
   if (k >= 0) return words[k + 1] ?? '';
-  const print = PRINTS.get(programOf(words[0]));
-  return print === undefined ? null : print(words.slice(1));
+  let i = 0;
+  while (i < words.length && PRINT_PREFIXES.has(programOf(words[i]))) {
+    i = PREFIXES.get(programOf(words[i])).strip(words, i + 1);
+  }
+  const print = PRINTS.get(programOf(words[i] ?? ''));
+  return print === undefined ? null : print(words.slice(i + 1));
 }
 
 // What a separator does to stdin. st.in is the stream the next command reads, st.out the current command's stream, and
@@ -542,6 +561,47 @@ function startArray(text, st) {
   return true;
 }
 
+// PowerShell programs that run a string as code. A ( that holds one quoted string is read as that string, a word of
+// its own, right after the program's name or after the word its test (lower case) takes: -Command for iex and
+// Invoke-Expression, -Command or a start of it for pwsh and powershell.
+const STRING_PARAM = new Map([['iex', (w) => w === '-command'], ['invoke-expression', (w) => w === '-command'],
+  ['pwsh', (w) => isPsCommand(w)], ['powershell', (w) => isPsCommand(w)]]);
+
+/** The one quoted string, alone between blanks and line breaks, in the ( at st.i: { value, next (the index after its
+ *  ) ), subs (the $( ) of a "..." string) }, or null. Read up to its closing quote only, so a ( that holds more costs
+ *  one pass. */
+function parenString(text, st) {
+  let i = st.i + 1;
+  while (BLANK.has(text[i]) || text[i] === '\n') i += 1;
+  const quote = DIALECTS.ps.quotes.get(text[i]);
+  if (quote === undefined) return null;
+  const read = { subs: [], lines: st.lines };
+  const [value, end] = quote(text, i + 1, read);
+  let j = end;
+  while (BLANK.has(text[j]) || text[j] === '\n') j += 1;
+  return text[j] === ')' ? { value, next: j + 1, subs: read.subs } : null;
+}
+
+/** PowerShell: iex ('...'), Invoke-Expression ("...") and pwsh -Command ('...') hand the one quoted string in the ( to
+ *  the program as a word of its own (see STRING_PARAM); a ( that holds anything else is read as before. */
+function stringParen(text, st) {
+  if (text[st.i] !== '(') return false;
+  const lastAt = st.word === null ? st.words.length - 1 : st.words.length;
+  if (lastAt < st.assigned) return false;
+  const at = st.assigned + (lastAt > st.assigned && st.words[st.assigned] === '&' ? 1 : 0);
+  const first = lastAt === at ? (st.word ?? st.words[lastAt]) : st.words[at];
+  const takes = STRING_PARAM.get(programOf(first));
+  const last = (st.word ?? st.words[lastAt]).toLowerCase();
+  if (takes === undefined || (lastAt > at && !takes(last))) return false;
+  const found = parenString(text, st);
+  if (found === null) return false;
+  for (const sub of found.subs) st.subs.push(sub);
+  endWord(st);
+  st.words.push(found.value);
+  st.i = found.next;
+  return true;
+}
+
 const DIALECTS = {
   sh: { seps: ['$(', '&&', '||', '|&', ';', '|', '&', '\n', '(', ')', '`'], esc: '\\',
     quotes: new Map([["'", literalUntil("'")], ['"', double(SH_DQ)]]),
@@ -549,7 +609,7 @@ const DIALECTS = {
       redirectAmp] },
   ps: { seps: ['$(', '&&', '||', ';', '|', '\n', '(', ')', '{', '}'], esc: '`',
     quotes: new Map([["'", psSingle], ['"', double(PS_DQ)]]),
-    readers: [blockComment, psHereString, comment, startArray, psAssign] },
+    readers: [blockComment, psHereString, comment, startArray, stringParen, psAssign] },
   cmd: { seps: ['&&', '||', '&', '|', '\n', '(', ')'], esc: '^', quotes: new Map([['"', literalUntil('"')]]),
     readers: [] },
 };
@@ -660,13 +720,26 @@ function stripCommand(words, i) {
   return words.slice(i, next).some((w) => COMMAND_QUERY.has(w)) ? words.length : next;
 }
 
+// exec's options (bash and zsh: exec [-cl] [-a name]): -a takes the next word, alone or at the end of a cluster; -c,
+// alone or before any a in a cluster, runs the program with an empty environment.
+const EXEC_VALUE = /^-[cl]*a$/;
+const EXEC_CLEAR = /^-[cl]*c/;
+/** exec's options stepped over; -c sets the marker, as env -i does. */
+function stripExec(words, i, ctx) {
+  for (; i < words.length && words[i].startsWith('-'); i += EXEC_VALUE.test(words[i]) ? 2 : 1) {
+    if (words[i] === '--') return i + 1;
+    if (EXEC_CLEAR.test(words[i])) ctx.out.marker = true;
+  }
+  return i;
+}
+
 const SUDO = options('-u -g -C -D -h -p -r -t -U');
 const PREFIXES = new Map([
   ...RESERVED.map((word) => [word, { dialect: 'sh', strip: at }]),
   ['env', { dialect: undefined, strip: stripEnv }],
   ['sudo', SUDO],
   ['doas', SUDO],
-  ['exec', options('-a')],
+  ['exec', { dialect: undefined, strip: stripExec }],
   ['command', { dialect: undefined, strip: stripCommand }],
   ['builtin', options('')],
   ['nohup', options('')],
@@ -790,16 +863,18 @@ const START_PARAMS = new Map([
 const CMD_START = new Map([['/b', 'switch'], ['/min', 'switch'], ['/max', 'switch'], ['/wait', 'switch'],
   ['/d', 'value']]);
 
-/** A Start-Process parameter word as { kind, value } (value: attached after :, or null), or null for other words. */
+/** A Start-Process parameter word as { kind, name, value } (name: the one parameter it binds, null when it starts
+ *  several of one kind; value: attached after :, or null), or null for other words. */
 function startParam(word) {
   const cmdKind = CMD_START.get(word.toLowerCase());
-  if (cmdKind !== undefined) return { kind: cmdKind, value: null };
+  if (cmdKind !== undefined) return { kind: cmdKind, name: null, value: null };
   const m = /^(-[A-Za-z]+)(?::([\s\S]*))?$/.exec(word);
   const name = m?.[1].toLowerCase();
-  const exact = START_PARAMS.get(name);
-  const starts = [...START_PARAMS].filter(([n]) => name !== undefined && n.startsWith(name)).map(([, k]) => k);
-  const kinds = new Set(exact === undefined ? starts : [exact]);
-  return kinds.size === 1 ? { kind: [...kinds][0], value: m[2] ?? null } : null;
+  const names = START_PARAMS.has(name) ? [name] : [...START_PARAMS.keys()].filter((n) => name !== undefined
+    && n.startsWith(name));
+  const kinds = new Set(names.map((n) => START_PARAMS.get(n)));
+  return kinds.size === 1 ? { kind: [...kinds][0], name: names.length === 1 ? names[0] : null, value: m[2] ?? null }
+    : null;
 }
 
 /** A parameter value from args[i]: [the value, the index of its last word]. An array that ends a word with a comma
@@ -810,12 +885,14 @@ function startValue(args, i) {
   return [value, i];
 }
 
-/** Start-Process's words sorted: the -FilePath value, the positional words, the -ArgumentList values. */
+/** Start-Process's words sorted: the -FilePath value, the positional words, the -ArgumentList values, and newEnv:
+ *  whether -UseNewEnvironment is given a value other than :$false. */
 function startParts(args) {
-  const parts = { file: undefined, positional: [], argList: [] };
+  const parts = { file: undefined, positional: [], argList: [], newEnv: false };
   for (let i = 0; i < args.length; i += 1) {
     const p = startParam(args[i]);
     if (p === null) parts.positional.push(args[i]);
+    if (p?.name === '-usenewenvironment') parts.newEnv ||= !/^\$false$/i.test(p.value ?? '');
     if (p === null || p.kind === 'switch') continue;
     let value = p.value;
     if (value === null) [value, i] = startValue(args, i + 1);
@@ -829,14 +906,15 @@ function startParts(args) {
 const psQuote = (w) => (/[\s;|&(){}'"`$]/.test(w) ? `& '${w.replaceAll("'", "''")}'` : w);
 /** The command Start-Process (saps, start) runs: the program (none for a URL; cmd start's empty title "" before it
  *  skipped), then the -ArgumentList values (PowerShell binds them right after the program), then the other words; an
- *  array's commas and line breaks read as word breaks. */
+ *  array's commas and line breaks read as word breaks. marker: -UseNewEnvironment starts it without the variable
+ *  that marks Claude's shell. */
 function startC(args) {
-  const { file, positional, argList } = startParts(args);
+  const { file, positional, argList, newEnv } = startParts(args);
   if (positional[0] === '') positional.shift();
   const program = file ?? positional.shift();
   if (program === undefined || program.includes('://')) return null;
   const rest = [...argList, ...positional].flatMap((w) => w.split(/[,\r\n]/)).filter((w) => w !== '');
-  return { text: [psQuote(program), ...rest].join(' '), dialect: 'ps' };
+  return { text: [psQuote(program), ...rest].join(' '), dialect: 'ps', marker: newEnv };
 }
 
 const SHELLS = ['sh', 'bash', 'zsh', 'dash', 'ksh', 'mksh', 'ash', 'fish'];
@@ -929,7 +1007,8 @@ function queueStdin(words, dialect, ctx) {
   }
 }
 
-/** One simple command: its normalised form added to ctx.out, a string it runs queued on ctx.nested. */
+/** One simple command: its normalised form added to ctx.out, a string it runs queued on ctx.nested, and the marker
+ *  set when it starts that string without the variable that marks Claude's shell. */
 function visit(words, dialect, ctx) {
   const { rest, stdin } = stripPrefixes(words, dialect, ctx);
   if (rest.length === 0) return;
@@ -937,6 +1016,7 @@ function visit(words, dialect, ctx) {
   ctx.out.commands.push([program, ...rest.slice(1)].join(' '));
   const inner = NESTED.has(program) ? NESTED.get(program)(rest.slice(1)) : null;
   if (inner !== null) ctx.nested.push(inner);
+  if (inner?.marker === true) ctx.out.marker = true;
   if (stdin) queueStdin(words, stdinDialect(program, rest.slice(1)), ctx);
 }
 

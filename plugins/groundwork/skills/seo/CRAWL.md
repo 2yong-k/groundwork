@@ -47,7 +47,7 @@ Severities as in SKILL.md's report; raise a `warn` to `error` on a page type tha
 | `start-redirects-away` | error | Start URL redirects off origin (target named) | Crawl the target if it is the user's |
 | `redirect-chain` | warn | Over 3 hops | Redirect and link to the final URL |
 | `soft-404-hint` | warn | A 200 that reads as not found or empty | 404 or 410, equivalent redirect, or content |
-| `noindex` | warn | Robots meta or header says noindex; several `X-Robots-Tag` lines arrive joined, so when `xRobotsTag` names another agent, read the raw response headers | Remove unless meant to stay out |
+| `noindex` | warn | Robots meta or header says noindex | Remove unless meant to stay out |
 | `canonical-elsewhere` | warn | Canonical names another URL | Ranking pages are self canonical |
 | `canonical-multiple` | warn | Several canonicals | One absolute canonical in `<head>` |
 | `title-missing` | warn | No title | Add one (PAGES.md) |
@@ -78,7 +78,7 @@ Severities as in SKILL.md's report; raise a `warn` to `error` on a page type tha
 
 ## `--max 1` for one URL
 
-`node "${CLAUDE_SKILL_DIR}/crawl.mjs" <url> --max 1 --json <file>` requests robots.txt and that URL only: no soft-404 probe, no sitemap. Read `status`, `chain`, `finalUrl`, `xRobotsTag`, `metaRobots`, `canonical`, `title`. Use it after a deploy (no noindex in production; several `X-Robots-Tag` lines arrive joined, so when `xRobotsTag` names another agent, read the raw response headers), on each host and slash variant (one hop to the canonical form) and for single redirects. A disallowed URL is not fetched (`robots-blocked`).
+`node "${CLAUDE_SKILL_DIR}/crawl.mjs" <url> --max 1 --json <file>` requests robots.txt and that URL only: no soft-404 probe, no sitemap. Read `status`, `chain`, `finalUrl`, `xRobotsTag`, `metaRobots`, `canonical`, `title`. Use it after a deploy (no noindex in production), on each host and slash variant (one hop to the canonical form) and for single redirects. A disallowed URL is not fetched (`robots-blocked`).
 
 ## Status codes, redirects and soft 404
 

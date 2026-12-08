@@ -1,10 +1,10 @@
-// node "<skill-dir>/tools/state.mjs" [overlay | preflight | leftovers [--in <dir>] | twins [--in <dir>]]:
-// stage 0's facts, read-only, in the order floor, guard, env and tool
-// lines, mode body. Every mode but leftovers and twins starts with the first block: guard, worktree, plugin, env, tool
-// and install lines, hooks; preflight prints that block without plugin and hooks. A guard stop is a fact (exit 0): it
-// prints the first block and nothing after it. A missing tool is a fact with its install lines; a git that refuses the
-// repository it found is exit 2. leftovers and twins print only their own lines and exit 1 when they find any;
-// a guard stop on the folder they would read is exit 2 there. Output is written once, after every fact is known.
+// node "<skill-dir>/tools/state.mjs" [overlay | preflight | leftovers [--in <dir>] | twins [--in <dir>] |
+// handoff [--in <dir>]]: stage 0's facts, read-only, in the order floor, guard, env and tool
+// lines, mode body. Every mode but the checks (leftovers, twins, handoff) starts with the first block: guard, worktree,
+// plugin, env, tool and install lines, hooks; preflight prints that block without plugin and hooks. A guard stop is a
+// fact (exit 0): it prints the first block and nothing after it. A missing tool is a fact with its install lines; a git
+// that refuses the repository it found is exit 2. The checks print only their own lines and exit 1 when they find
+// any; a guard stop on the folder they would read is exit 2 there. Output is written once, after every fact is known.
 import { isUtf8 } from 'node:buffer';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import os from 'node:os';
@@ -18,7 +18,7 @@ import { legacyLines } from './legacy.mjs';
 import { missingTwins } from './rewrite.mjs';
 import { defaultLines, guardOf, leftoverLines, overlayLines } from './scan.mjs';
 
-const USAGE = 'usage: node "<skill-dir>/tools/state.mjs" [overlay | preflight | leftovers [--in <dir>] | twins [--in <dir>]]';
+const USAGE = 'usage: node "<skill-dir>/tools/state.mjs" [overlay | preflight | leftovers [--in <dir>] | twins [--in <dir>] | handoff [--in <dir>]]';
 const PLUGIN_JSON = fileURLToPath(new URL('../../../../.claude-plugin/plugin.json', import.meta.url));
 const TOOLS = ['node', 'git', 'git-identity', 'rg', 'gitleaks'];
 
@@ -107,11 +107,11 @@ function firstBlock(mode, cwd) {
   return { lines, guard, worktree, envOf };
 }
 
-const MODES = ['overlay', 'preflight', 'leftovers', 'twins'];
-const CHECK_MODES = ['leftovers', 'twins'];
+const MODES = ['overlay', 'preflight', 'leftovers', 'twins', 'handoff'];
+const CHECK_MODES = ['leftovers', 'twins', 'handoff'];
 
-// {mode, dir}: a mode word alone ('default' for none), or leftovers or twins with one --in <dir> right after it (dir
-// as given, else null); null for a usage error.
+// {mode, dir}: a mode word alone ('default' for none), or a check mode with one --in <dir> right after it (dir as
+// given, else null); null for a usage error.
 function argsOf(argv) {
   if (argv.length === 0) return { mode: 'default', dir: null };
   const [mode, ...rest] = argv;
@@ -139,7 +139,8 @@ function bodyOf(mode, cwd, first) {
   return [];
 }
 
-// ---- leftovers and twins: one check each of the folder they read, its git top or (leftovers only) itself
+// ---- leftovers, twins and handoff: one check each of the folder they read (twins its git top, leftovers its git top
+// or itself, handoff itself)
 
 const SETTINGS = '.claude/settings.json';
 const ABSENT = new Set(['ENOENT', 'ENOTDIR']);
@@ -214,8 +215,69 @@ function leftoversCheck(target) {
   return { found: found.length, lines: [...found, `leftovers: ${found.length}`] };
 }
 
-/** @param {string[]} argv  @returns {Promise<number>} 0 facts (a guard stop is one); 1 leftovers or twins found;
- *  2 usage, or leftovers and twins unable to read what they check */
+const HANDOFF = 'docs/plans/handoff.md';
+// templates/gates/check-docs.mjs HANDOFF_MAX: the docs gate fails a larger handoff.
+const HANDOFF_MAX = 10240;
+// The IDs the carry-over check keeps: a [short name] of two or more characters that is not a link's text, #N,
+// ADR NNNN, and capitals with an optional hyphen before digits, then any -digits parts and one small letter (A6,
+// M1-1, BUG-12, PAY-3a). ASCII word edges, so Hangul right next to an ID does not hide it.
+const HANDOFF_ID = /\[[^\[\]\n]{2,}\](?!\()|#[0-9]+\b|\bADR [0-9]{4}\b|\b[A-Z]+-?[0-9]+(?:-[0-9]+)*[a-z]?\b/g;
+
+// A range of one prefix, which stands for each ID in it: C26~C30, C26~30, J5–J19, AQ-1..AQ-3, ADR NNNN~NNNN, and
+// with a hyphen only when the prefix repeats (CG1-CG3; M1-1 stays one ID). At most RANGE_MAX members, numbered at the
+// start's width (C08~C10 holds C09); an end below its start is no range.
+const HANDOFF_RANGE = /\b(ADR |[A-Z]+-?)([0-9]+)(?:(?:~|–|\.\.)\1?|-\1)([0-9]+)\b/g;
+const RANGE_MAX = 200;
+
+function rangeMembers([, prefix, from, to]) {
+  const [a, b] = [Number(from), Number(to)];
+  if (b <= a || b - a >= RANGE_MAX) return [];
+  return Array.from({ length: b - a + 1 }, (_, i) => prefix + String(a + i).padStart(from.length, '0'));
+}
+
+// The IDs of a handoff's text outside <!-- --> comments, each once, in the order they first appear, then the members
+// of its ranges.
+function idsOf(text) {
+  const plain = text.replace(/<!--[\s\S]*?-->/g, ' ');
+  return [...new Set([...(plain.match(HANDOFF_ID) ?? []), ...[...plain.matchAll(HANDOFF_RANGE)].flatMap(rangeMembers)])];
+}
+
+// The handoff in base's last commit, as git show HEAD:./docs/plans/handoff.md prints it; null with no git found, no
+// .git at or above base, no commit yet or no such file in it. A git that refuses the repository is exit 2.
+function committedHandoff(base) {
+  if (resolveCommand('git', { trusted: true }) === null || !insideGit(base)) return null;
+  const env = gitEnv(base);
+  const found = git(base, env, ['rev-parse', '-q', '--verify', `HEAD:./${HANDOFF}`], [0, 1]);
+  if (found.status === 1) return null;
+  return git(base, env, ['cat-file', 'blob', decoded(found.stdout)]).stdout.toString('utf8');
+}
+
+// The handoff of the folder itself (never its git top): its size in bytes against the docs gate's cap, and each ID of
+// its committed version that it lacks.
+function handoffCheck(target) {
+  const base = guarded(target);
+  const file = path.join(base, HANDOFF);
+  let isFile;
+  try {
+    isFile = statSync(file).isFile();
+  } catch (err) {
+    if (!ABSENT.has(err?.code)) throw err;
+    isFile = false;
+  }
+  if (!isFile) throw new SetupError(`no ${HANDOFF}`);
+  const bytes = readFileSync(file);
+  const now = new Set(idsOf(bytes.toString('utf8')));
+  const before = committedHandoff(base);
+  const missing = before === null ? [] : idsOf(before).filter((id) => !now.has(id));
+  const over = bytes.length > HANDOFF_MAX ? 1 : 0;
+  const summary = `handoff: size=${bytes.length} max=${HANDOFF_MAX} previous=${before === null ? 'none' : 'head'} missing=${missing.length}`;
+  return { found: missing.length + over, lines: [...missing.map((id) => `handoff-missing: ${id}`), summary] };
+}
+
+const CHECKS = { leftovers: leftoversCheck, twins: twinsCheck, handoff: handoffCheck };
+
+/** @param {string[]} argv  @returns {Promise<number>} 0 facts (a guard stop is one); 1 leftovers or twins found, or a
+ *  handoff over the cap or missing an ID; 2 usage, or a check unable to read what it checks */
 export async function main(argv) {
   const args = argsOf(argv);
   if (args === null) {
@@ -225,7 +287,7 @@ export async function main(argv) {
   const { mode } = args;
   if (CHECK_MODES.includes(mode)) {
     const target = targetOf(args.dir);
-    const { found, lines } = mode === 'twins' ? twinsCheck(target) : leftoversCheck(target);
+    const { found, lines } = CHECKS[mode](target);
     process.stdout.write(`${lines.join('\n')}\n`);
     return found === 0 ? 0 : 1;
   }

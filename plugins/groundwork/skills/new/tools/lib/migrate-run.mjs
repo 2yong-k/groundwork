@@ -1392,15 +1392,28 @@ function writesOf(g) {
     ...(g.attributes === null ? [] : [ATTRIBUTES])].filter((rel) => !gone.has(rel));
 }
 
-// Whether a folder on the way to rel is a link: git takes no path behind one.
-const behindLink = (top, rel) => rel.split('/').slice(0, -1)
-  .some((part, i, parts) => lstatOf(abs(top, parts.slice(0, i + 1).join('/')))?.isSymbolicLink() === true);
+// The first folder on the way to rel that is a link, or null: git takes no path behind one.
+function linkOnWay(top, rel) {
+  const parts = rel.split('/');
+  for (let i = 1; i < parts.length; i += 1) {
+    const at = parts.slice(0, i).join('/');
+    if (lstatOf(abs(top, at))?.isSymbolicLink() === true) return at;
+  }
+  return null;
+}
 
-// Each file the move creates and stages that git ignores here: git add refuses it after every write, so the plan
-// does. The rule stays the project's to change. A path behind a link is not git's to judge.
+// Each file the move creates and stages that git ignores here, and each link the move would create files behind (git
+// takes no path behind a link, even one that stays in the project): git add refuses them after every write, so the
+// plan does. The rule and the link stay the project's to change; a link the way check refused is left to it, and a
+// path behind a link is not check-ignore's to judge.
 function ignoredRefusals(plan, g) {
-  const created = sorted(new Set(writesOf(plan)
-    .filter((rel) => !behindLink(g.top, rel) && lstatOf(abs(g.top, rel)) === null)));
+  const fresh = sorted(new Set(writesOf(plan).filter((rel) => lstatOf(abs(g.top, rel)) === null)));
+  const links = new Set(fresh.filter((rel) => wayOf(g.top, rel) === null).map((rel) => linkOnWay(g.top, rel)));
+  for (const at of sorted([...links].filter((l) => l !== null))) {
+    plan.refusals.push(refusal(`${g.show(at)} is a link, and git cannot add the files the move creates behind it`,
+      'make it a real folder (move or copy what it points to there), then run the move again'));
+  }
+  const created = fresh.filter((rel) => linkOnWay(g.top, rel) === null);
   if (created.length === 0) return;
   const r = git(g.top, g.env, ['check-ignore', '--', ...created], [0, 1]);
   for (const rel of linesOf(r.stdout).filter((l) => created.includes(l))) {
@@ -1855,6 +1868,8 @@ function placeRun(g, env, args) {
   }
   const words = new Map();
   for (const line of linesOf(r.stdout)) {
+    // Where the move stages, plan refused each file it creates that git ignores; nothing else placed is staged.
+    if (line.startsWith('ignored ')) continue;
     const m = /^(placed|same|replaced|kept) (.+?)(?: \(differs\))?$/.exec(line);
     if (m === null) throw new SetupError(`place.mjs printed an unknown line: ${line}`);
     words.set(m[2], m[1]);

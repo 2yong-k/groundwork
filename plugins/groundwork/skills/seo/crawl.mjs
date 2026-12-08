@@ -6,6 +6,8 @@
 // Exit 0 when the crawl ran (findings are data), 2 on bad input or an unreachable start, 3 on Node older than 22.
 import { randomBytes } from 'node:crypto';
 import { realpathSync, writeFileSync } from 'node:fs';
+import { get as httpGet } from 'node:http';
+import { get as httpsGet } from 'node:https';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
@@ -459,6 +461,20 @@ async function readCapped(body, cap) {
   }
 }
 
+// One more GET of url for its X-Robots-Tag lines, which node:http keeps apart where fetch joins them. The body is
+// never read: the response is destroyed once its head is in. Resolves to the lines ([] when there are none), or to
+// null when the request fails or no head comes within timeoutMs.
+function headerLines(url, agent, timeoutMs) {
+  return new Promise((resolve) => {
+    const get = new URL(url).protocol === 'https:' ? httpsGet : httpGet;
+    const req = get(url, { headers: { 'user-agent': agent, accept: '*/*' }, signal: AbortSignal.timeout(timeoutMs) }, (res) => {
+      resolve(res.headersDistinct['x-robots-tag'] ?? []);
+      res.destroy();
+    });
+    req.on('error', () => resolve(null));
+  });
+}
+
 class Fetcher {
   constructor(delay, timeoutMs) {
     this.delay = delay;
@@ -471,9 +487,16 @@ class Fetcher {
   async get(url, agent, cap) {
     if (this.requests > 0 && this.delay > 0) await sleep(this.delay);
     this.requests += 1;
+    // A body left unread is cancelled and its request aborted too: Node 22.0.0's fetch keeps the connection open
+    // after a cancel alone. The timeout reaches stop through a listener, which keeps the timeout signal alive; inside
+    // AbortSignal.any, garbage collection could drop it (Node 22.0.0, 22.12.0), and a stalled request waited 300 s.
+    const stop = new AbortController();
+    const timeout = AbortSignal.timeout(this.timeoutMs);
+    timeout.addEventListener('abort', () => stop.abort(timeout.reason), { once: true });
+    const { signal } = stop;
     let res;
     try {
-      res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(this.timeoutMs), headers: { 'user-agent': agent, accept: '*/*' } });
+      res = await fetch(url, { redirect: 'manual', signal, headers: { 'user-agent': agent, accept: '*/*' } });
     } catch (err) {
       return { status: null, location: null, contentType: null, xRobotsTag: [], buf: Buffer.alloc(0), truncated: false, error: reasonOf(err) };
     }
@@ -484,12 +507,23 @@ class Fetcher {
     };
     if (REDIRECTS.has(res.status) && out.location !== null) {
       if (res.body !== null) await res.body.cancel().catch(() => {});
+      stop.abort();
       return out;
     }
     try {
       Object.assign(out, await readCapped(res.body, cap));
     } catch (err) {
       out.error = reasonOf(err);
+    }
+    if (out.truncated) stop.abort();
+    // fetch joins several X-Robots-Tag lines with ', ', so a line's directive reads as bound to an agent named on the
+    // line before it. When a part with no agent follows an agent's, one more request reads the lines apart; they
+    // replace the value only when they join back to it, so a changed answer, or none, keeps the joined value.
+    if (tag !== null && out.error === undefined && joinMayBind(tag)) {
+      if (this.delay > 0) await sleep(this.delay);
+      this.requests += 1;
+      const lines = await headerLines(url, agent, this.timeoutMs);
+      if (lines !== null && lines.join(', ') === tag) out.xRobotsTag = lines;
     }
     return out;
   }
@@ -509,6 +543,19 @@ const NOINDEX = new Set(['noindex', 'none']);
 const NOT_AGENTS = new Set([
   'unavailable_after', 'max-snippet', 'max-image-preview', 'max-video-preview', 'ai-training', 'ai-grounding',
 ]);
+// Whether joining lines can change whose directive is whose: a part with no agent that follows an "agent: directive"
+// part reads as that agent's, though it may come from a later line that binds every agent.
+function joinMayBind(value) {
+  let named = false;
+  return value.split(',').some((part) => {
+    const m = /^\s*([^:\s]+)\s*:/.exec(part);
+    if (m !== null && !NOT_AGENTS.has(m[1].toLowerCase())) {
+      named = true;
+      return false;
+    }
+    return named;
+  });
+}
 function saysNoindex(p) {
   if (p.metaRobots.some((c) => c.split(',').some((d) => NOINDEX.has(d.trim().toLowerCase())))) return true;
   // An "agent: directive" header part binds that agent, and so does every unprefixed part after it until the next

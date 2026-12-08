@@ -75,10 +75,10 @@ Every account CLI (gh, supabase, eas, vercel, flyctl, wrangler, netlify) runs as
 
 ## J. Limits
 
-- The wrapper, the deny rules and the guard hook are an accident guard, not a boundary. Deliberate evasion gets past them and is never a way to finish a task: a script file or a Node one-liner that runs a CLI, a pseudo-terminal the person started (tmux, screen, script, a new Terminal window, a terminal-driving MCP server), an edit of `scripts/cli.json` or of the settings. The hook stops the common re-spellings of a denied call; closing the rest needs the OS sandbox, which groundwork does not set up.
+- The wrapper, the deny rules and the guard hook are an accident guard, not a boundary. Deliberate evasion gets past them and is never a way to finish a task: a script file or a Node one-liner that runs a CLI, a pseudo-terminal the person started (tmux, screen, script, a new Terminal window, a terminal-driving MCP server), an edit of `scripts/cli.json` or of the settings. The hook stops the common re-spellings of a denied call; closing the rest needs the OS sandbox, which groundwork does not set up. A guard that cannot run (no node, a missing or crashing script) lets the call through; the deny rules still stop the plain spellings.
 - Runner forms and package scripts outside the denied patterns reach the global login (`pnpm --filter <name> wrangler`, `yarn workspace <name> wrangler`).
-- Not covered: git's own credentials (`git push` over HTTPS), MCP servers' tokens, profile-based cloud CLIs (C).
-- Dev servers and log streams that use the account (`vercel dev`, `wrangler tail`) are person-only: they hold the token, visible to `ps eww`, while they run; local ones (`supabase functions serve`) get the placeholder.
+- Not covered: git's own credentials (`git push` over HTTPS), MCP servers' tokens, profile-based cloud CLIs (C), GitHub Enterprise Server hosts (gh through the wrapper gets a placeholder token for any host other than github.com or a ghe.com subdomain).
+- Dev servers and log streams that use the account (`vercel dev`, `wrangler tail`) are person-only: they hold the token, visible to `ps eww`, while they run; local ones (`supabase functions serve`) get the placeholder. A build that runs project code (`vercel build`, `netlify build`) is a token run and holds the token the same way while it runs.
 - `gh api`, `netlify api` and a gh extension or alias the person installed are token runs and reach anything the token allows.
 - A token exported in the shell that started Claude is visible to Claude whatever the wrapper does.
 - On Windows a PowerShell `CredRead` cannot be denied by a prefix.

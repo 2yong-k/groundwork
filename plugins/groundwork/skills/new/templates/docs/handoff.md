@@ -20,7 +20,7 @@ A document for ending a session so the next session can pick it up. Before each 
 3-1. {{question_or_action}} — what it is (not a short name; where it runs · who runs it): … · recommended: … (reason: …)
 
 ## 4. Open items (one per line)
-<!-- Only what is not in the ledger, as [short name] one-line summary → owner doc §. Open ledger rows are not copied here; get them with `node scripts/trunk.mjs ledger`. Do not point at an earlier version (no "the rest is in handoff N"). Parallel sessions write only in the plan head's `Resume at`; one main session merges them into this document. -->
+<!-- Only what is not in the ledger, as [short name] one-line summary → owner doc § (a tracked file). Open ledger rows are not copied here; get them with `node scripts/trunk.mjs ledger`. Do not point at an earlier version (no "the rest is in handoff N"). Parallel sessions write only in the plan head's `Resume at`; one main session merges them into this document. -->
 
 ## 5. Closed this session
 <!-- IDs only -->

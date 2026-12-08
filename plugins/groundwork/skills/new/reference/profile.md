@@ -34,7 +34,7 @@ Look for the signal words below in the stage 1 summary (users · scenarios · sc
 | P9 | wallet · hot wallet, contract deploy · admin, withdrawals · payouts · transfers (sending money to users), sell · order signing, signing settlement results · prices (oracle) |
 | P10 | search visibility · SEO, organic traffic · found on Google or other search engines, public landing page · blog · public content pages, app-store search · ASO |
 
-Small CLIs, scripts and libraries usually have P8 "no". With P8 off, no ledger, status board or stage-5 handoff gets made; a session cut before stage 4 still writes its handoff (`reference/conventions.md` `## Session cut`).
+Small CLIs, scripts and libraries usually have P8 "no". With P8 off, no ledger, status board or stage-5 handoff gets made; a session cut before stage 5 still writes its handoff (`reference/conventions.md` `## Session cut`).
 
 Tokens · refunds are not P9 signals — they overlap with design and auth tokens. A payment provider key that can only refund is P7.
 

@@ -50,14 +50,14 @@ Without a UI, the token · contrast · ban bundles are not placed. The `gitleaks
 Stage 1, stage 4 step 1, the umbrella folder and stage 3's fe repo (from the umbrella root, as 'Umbrella repos from the root' says) make their first commit this way, each step its own call.
 
 1. `git init`
-2. `git symbolic-ref HEAD refs/heads/main` (any git 2.25 or later; the `-b` option of `git init` needs git 2.28)
+2. `git symbolic-ref HEAD refs/heads/main` (the `-b` of `git init` needs git 2.28)
 3. `node "<skill-dir>/tools/place.mjs" gitattributes scratch-ignore` — `.gitattributes` is the first file of the first commit, so every file is stored with LF line endings from the start; `.superpowers/.gitignore` ignores that scratch folder.
 4. If the state output's `tool: git-identity` line says `missing`, ask the user for the name and e-mail before this commit and give them its `install:` lines.
 5. `git add .gitattributes` together with that stage's files, each by name (never `git add -A` or `git add .`), then commit; after a `kept .superpowers/…` line, only if `git status --short` shows nothing in `.superpowers/`, else ask the user. At stage 4 step 1, whose files are committed only at step 10, commit `.gitattributes` alone right away (`chore: add .gitattributes`), so nothing is left staged.
 
 Which steps run is decided by `git rev-parse --show-toplevel` in the folder (`git -C <repo> rev-parse --show-toplevel` for an umbrella repo):
 - It fails: no git yet, so steps 1-5.
-- It prints this folder: the git exists (an empty clone, a `git init` the user ran). With a `.gitattributes` there, step 3 without `gitattributes`, then 4 and step 5's `kept` check; without one, steps 3-5 (step 5: `.gitattributes` only): commit it alone (`chore: add .gitattributes`) before any other commit groundwork makes there.
+- It prints this folder: the git exists (an empty clone, a `git init` the user ran; with no commit yet, step 2 first). With a `.gitattributes` there, step 3 without `gitattributes`, then 4 and step 5's `kept` check; without one, steps 3-5 (step 5: `.gitattributes` only): commit it alone (`chore: add .gitattributes`) before any other commit groundwork makes there.
 - It prints another folder: for an umbrella repo the umbrella folder is expected, so steps 1-5 with `<repo>`. Otherwise, and when place.mjs or hooks.mjs says this folder is not the top of the git repository, ask the user whether to give this folder its own git (steps 1-2) or to start at that repo's top; never place with `--to` from below the top.
 
 ### Secret-value hook (every project, B2)
@@ -296,7 +296,7 @@ Stage 4 step 10: once every gate is green, commit right away, one commit per con
 CLAUDE.md  CONTEXT.md(## Project profile)  DESIGN.md(UI)
 docs/adr/NNNN-*.md   docs/specs/YYYY-MM-DD-<topic>-design.md   docs/plans/YYYY-MM-DD-<topic>.md   docs/runbooks/
 docs/design/directions.html(UI)   design/tokens.json → tokens.css|theme.ts, contrast-pairs.json(UI)
-scripts/(check.mjs · check.json · gates · hooks.mjs · cli-guard.mjs)   .github/workflows/*.yml   .gitleaks.toml   .gitattributes   .githooks/pre-commit   .claude/settings.json
+scripts/({check,hooks,cli,cli-guard}.mjs · {check,cli}.json · gates)   .github/workflows/*.yml   .gitleaks.toml   .gitattributes   .githooks/pre-commit   .claude/settings.json
 src|app/<folder per boundary>/   tests/   .gitignore   .worktrees/(ignored)   .env.example   package.json|pyproject.toml   biome.json|ruff config
 (P7) docs/vendors.md   (P8) docs/ledger.md docs/plans/handoff.md docs/plans/status.md docs/runbooks/trunk.md scripts/heavy.mjs scripts/trunk.mjs   (native) app.config.ts eas.json
 ```
