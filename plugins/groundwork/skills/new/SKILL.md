@@ -47,7 +47,7 @@ Then collect state with **one** call, `node "${CLAUDE_SKILL_DIR}/tools/state.mjs
 
 A `draft` spec starts from its approval question; a `draft` plan from late stage 2.
 
-When resuming, report the five lines below **verbatim**, then read the next stage's files and put **the first question in the same message** (except for ④, never just report and stop). For ①, ② and late stage 2, do that work first (late stage 2: writing-plans), and open the first question or closing message the user sees with these five lines (as of the resume).
+When resuming, report the five lines below **verbatim**, then read the next stage's files and put **the first question in the same message** (except for ④, never just report and stop). For ①, ② and late stage 2, do that work first (late stage 2: writing-plans), and open the first question or closing message the user sees with these five lines (as of that message).
 
 ```
 Project: … (title of CLAUDE.md or the spec)
@@ -108,7 +108,7 @@ A resume skips 1 and every slot that already has an ADR in `docs/adr/` (modules,
 
 For every decision that is hard to reverse (stack, storage, auth, boundaries, hard rules), leave `docs/adr/NNNN-<slug>.md` in the ADR format of `reference/conventions.md` `## Glossary and ADRs`. Commit the ADRs so far at each session cut, the rest before brainstorming: `docs: record skeleton decisions`.
 
-Then write the spec with **REQUIRED SUB-SKILL** superpowers:brainstorming. Do not re-ask answers already collected, and do not start the visual companion (screens are stage 3). Always read `templates/spec-sections.md` and pass on its head rules and the sections of the modules that are on as the instruction "include these sections in the spec". **Set the spec path to `docs/specs/YYYY-MM-DD-<topic>-design.md`** (not the default `docs/superpowers/` path). After the spec is approved, **REQUIRED SUB-SKILL** superpowers:writing-plans → `docs/plans/YYYY-MM-DD-<topic>.md` (same rule). A spec and a plan carry `> Status: draft` within their first 15 lines; right after each is approved, change it to `approved (date)` and commit: `docs: add <topic> design spec` · `docs: add <topic> implementation plan`.
+Then write the spec with **REQUIRED SUB-SKILL** superpowers:brainstorming. Do not re-ask answers already collected, and do not start the visual companion (screens are stage 3). Always read `templates/spec-sections.md` and pass on its head rules and the sections of the modules that are on as the instruction "include these sections in the spec". **Set the spec path to `docs/specs/YYYY-MM-DD-<topic>-design.md`** (not the default `docs/superpowers/` path). After the spec is approved, **REQUIRED SUB-SKILL** superpowers:writing-plans → `docs/plans/YYYY-MM-DD-<topic>.md` (same rule; `conventions.md` Plans). A spec and a plan carry `> Status: draft` within their first 15 lines; right after each is approved, change it to `approved (date)` and commit: `docs: add <topic> design spec` · `docs: add <topic> implementation plan`.
 
 ## 3. Design interview — only when there is a UI
 
@@ -137,7 +137,7 @@ Before starting, run `node "${CLAUDE_SKILL_DIR}/tools/state.mjs" preflight`, the
 10. Once green, commit right away, per concern, with the messages in `reference/baseline-scaffold.md` 'Stage-4 commits'.
 
 ### Umbrella scaffold
-1. Umbrella folder: 'First commit' → `.gitignore` with `<name>-*/`, `.worktrees/`, `.superpowers/` and `.DS_Store`, `Thumbs.db`, `desktop.ini` → `CLAUDE.md` from `templates/CLAUDE.umbrella.md.tmpl` (repo map, docs rules, shared hard rules, **7.9 KB or less** — every sub-repo session loads it automatically) → the docs hook (`reference/baseline-scaffold.md`) → commit `chore: bootstrap umbrella docs`, `docs/` and `CONTEXT.md` included.
+1. Umbrella folder: 'First commit' → `.gitignore` with `<name>-*/`, `.worktrees/`, `.superpowers/` and `.DS_Store`, `Thumbs.db`, `desktop.ini` → `CLAUDE.md` from `templates/CLAUDE.umbrella.md.tmpl` (repo map, docs rules, shared hard rules, **10 KB or less** — every sub-repo session loads it automatically) → the docs hook (`reference/baseline-scaffold.md`) → commit `chore: bootstrap umbrella docs`, `docs/` and `CONTEXT.md` included.
 2. For each repo, create the folder `<name>-<unit>` and run single-repo steps 1–9 above as 'Umbrella repos from the root' in `reference/baseline-scaffold.md` says (baseline: only the scope for that repo kind). Repo `CLAUDE.md`: `templates/CLAUDE.md.tmpl` with the umbrella-repo values of `reference/baseline.md` section D. Add `CLAUDE.md` to the repo's `.gitignore`.
 3. Commit per repo (the commits of step 10 above, in each repo). If a repo shows up in the umbrella folder's `git status`, the `.gitignore` pattern is wrong.
 

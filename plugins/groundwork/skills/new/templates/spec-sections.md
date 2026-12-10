@@ -93,6 +93,6 @@ For each module that is on, the spec must have the sections below. When calling 
 
 ## Client versions
 - A client that talks to a server: the client ids (one per app and platform: `web` · `ios` · `android`, a prefix for each extra app), what each build sends (store build number, code version), where the minimums live (a table, or a run-time config value with no DB), and that a person raises them through the Security fix steps of `docs/runbooks/release.md`.
-- A client that talks to a server: the routes the version check skips (webhooks · cron · health · other server-to-server calls) and what it does not cover (with Supabase: Auth · Storage · Realtime).
+- A client that talks to a server: the routes the version check skips (webhooks · cron · health · other server-to-server calls) and what it does not cover (with Supabase: Auth · Storage · Realtime); and the read path each own server answers without sign-in (`GET <api base>/client-version`): a row of the public path table (P3) and an exception of any sign-in wrapper.
 - Native app: display version and build number rules, the minimum OS, OTA runtime version policy, API backward-compatibility period and version notation; with OTA off, a security fix raises only the store build minimum.
 - With a webview shell, the bridge version and allowlist between the shell and the web.

@@ -16,7 +16,7 @@ const HANDOFF_MAX = 10240;
 const STATUS_MAX = 10240;
 /** The size a CLAUDE.md may reach, and an umbrella root's, which every repo session loads too. */
 export const CLAUDE_MAX = 20480;
-export const UMBRELLA_CLAUDE_MAX = 8149;
+export const UMBRELLA_CLAUDE_MAX = 10240;
 const LEDGER_MAX = 51200;
 const CLOSED_PLANS_MAX = 10; // past this, closed plans bury the open ones in docs/plans
 const LEDGER_ROW_MAX = 300; // code points after the id

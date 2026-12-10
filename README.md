@@ -2,7 +2,7 @@
 
 groundwork is a Claude Code plugin for starting a new project. Run `/groundwork:new` in an empty folder and Claude interviews you, writes the project's documents from your answers, builds a working skeleton, and then proposes the first task. Run it in a project that already exists and it adds the same rules and checks without deleting anything (the overlay).
 
-It is for developers who start a project with Claude Code and want decisions, rules and checks written down from the beginning, so later sessions follow them. It starts when you type the slash command; the one exception is the search skill, which Claude may also start when search visibility comes up. Typing it again in a half-finished folder resumes from the stage where it stopped.
+It is for developers who start a project with Claude Code and want decisions, rules and checks written down from the beginning, so later sessions follow them. It starts when you type the slash command; Claude may also start the search and document skills, when search visibility or a new document comes up. Typing it again in a half-finished folder resumes from the stage where it stopped.
 
 ## Quick start
 
@@ -52,12 +52,13 @@ A gate is one command, `node scripts/check.mjs`, that runs the steps listed in `
 
 ## What it runs, sends and fetches
 
-It runs when you type `/groundwork:new`, `/groundwork:security-audit` or `/groundwork:seo`, and Claude may also start `/groundwork:seo` on its own when search visibility comes up. The plugin itself has no Claude Code hooks (a project gets the guard hook above) and sends no telemetry of its own. The network is reached only through the tools it has Claude run.
+It runs when you type `/groundwork:new`, `/groundwork:security-audit`, `/groundwork:seo` or `/groundwork:document`, and Claude may also start `/groundwork:seo` or `/groundwork:document` on its own when search visibility or a new document comes up. The plugin itself has no Claude Code hooks (a project gets the guard hook above) and sends no telemetry of its own. The network is reached only through the tools it has Claude run.
 
-- On your machine: it runs `node`, `git`, `rg` and `gitleaks` (and, in an overlay, `python3`, `python` or `py -3` with `--version` to find the project's Python), opens the design sheet with your OS opener, copies template files into the project, and has Claude run the project's own lint, type-check and test tools. It never pushes, deploys or writes secrets, and the install lines it prints are yours to run.
+- On your machine: it runs `node`, `git`, `rg` and `gitleaks` (and, in an overlay, `python3`, `python` or `py -3` with `--version` to find the project's Python), opens the design sheet and the document samples page with your OS opener, copies template files into the project, and has Claude run the project's own lint, type-check and test tools. It never pushes, deploys or writes secrets, and the install lines it prints are yours to run.
 - Account CLI token lookups: when stage 4 or an overlay finishes, Claude runs the account CLI wrapper, `node scripts/cli.mjs`, which looks up each listed token in the OS credential store (`/usr/bin/security find-generic-password` on macOS, `powershell.exe` calling CredReadW on Windows, `secret-tool lookup` on Linux and WSL) and prints only whether it is stored. Later account CLI calls that need a token read it the same way and pass it only to that CLI.
+- The document skill: on your yes, `claude plugin marketplace add anthropics/skills` (if missing) and `claude plugin install document-skills@anthropic-agent-skills` fetch document-skills from GitHub and install it for your user, so in every project (`claude plugin uninstall document-skills@anthropic-agent-skills` removes it); it then runs LibreOffice, Poppler's `pdftoppm` and `pdffonts`, `pandoc` (to read a docx) and document-skills' scripts, which need Python 3.10 or later and npm and Python packages that Claude installs on your yes from the npm registry and PyPI into a work folder under the OS temp directory. With studio installed, studio makes images after you approve its quote.
 - The search skill's crawler, `crawl.mjs`: it fetches pages only from the origin you name (and that origin's robots.txt and sitemaps), one request at a time and 500 milliseconds apart unless you set another pace (a page once more when its `X-Robots-Tag` header lines must be read apart; with `--compare-ua`, each page again as Googlebot and as an HTML-limited crawler); it sends no cookies, runs no page scripts and never follows a link to another origin.
-- Claude's own web fetch (its WebFetch tool): in the design interview it opens the reference sites you name by URL, and the search skill has it re-read the public source page listed in its `SOURCES.md` before it states a fact last checked more than six months earlier; and when a project carries later groundwork fixes over, it reads groundwork's CHANGELOG on github.com; each sends only the request for that page.
+- Claude's own web fetch (its WebFetch tool): in the design and document interviews it opens the reference and source pages you name by URL, and the search skill has it re-read the public source page listed in its `SOURCES.md` before it states a fact last checked more than six months earlier; and when a project carries later groundwork fixes over, it reads groundwork's CHANGELOG on github.com; each sends only the request for that page.
 - The package manager: pnpm through the npm registry, `registry.npmjs.org`; uv through `pypi.org` and `files.pythonhosted.org`, plus Astral's Python downloads from `github.com`, `releases.astral.sh` and `raw.githubusercontent.com` when no matching Python is installed. It sends package names and versions, and a package's install script may download more.
 - With a UI, the direction sheet loads fonts from Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`), and a web, PWA or webview-shell project downloads its Playwright browser from `cdn.playwright.dev` (fallback `playwright.download.prss.microsoft.com`; on Debian or Ubuntu `--with-deps` also uses the system apt mirror).
 - With a database: the Supabase CLI talks to `api.supabase.com` and the hosted project's Postgres, sends usage events to PostHog (`eu.i.posthog.com`; turn it off with `supabase telemetry disable` or `DO_NOT_TRACK`) and checks `api.github.com` for updates.
@@ -94,7 +95,7 @@ Windows is checked in CI on hosted runners with and without Git Bash, and partly
 
 The install dialog asks for a language (default English). Change it later with `/config`, or with `/plugin configure groundwork@2yong-k`. Examples: English, Korean, Japanese.
 
-The setting decides the language of the conversation and of every document groundwork writes from your answers: `CONTEXT.md`, ADRs, specs, plans, the handoff and ledger rows, template prose included. A project's `CLAUDE.md` line `- Docs language: <lang>` wins over the setting; if the two differ, groundwork says so once.
+The setting decides the language of the conversation and of every document groundwork writes from your answers: `CONTEXT.md`, ADRs, specs, plans, the handoff and ledger rows, template prose included (`/groundwork:document` writes in its reader's language). A project's `CLAUDE.md` line `- Docs language: <lang>` wins over the setting; if the two differ, groundwork says so once.
 
 These stay English whatever the setting: files copied as they are (runbooks, gates, the status board, security levels), the markers that gates parse (`Status:`, `Resume at:`, `## Project profile`, `Milestone:`, and so on), code, identifiers and commit messages.
 
@@ -135,12 +136,15 @@ Modules apply per project profile: the profile check decides which are on. The b
 - `/groundwork:new [purpose]`: the kickoff described above. Typed by you only; the model never invokes it on its own.
 - `/groundwork:security-audit`: a security review of a codebase, from a focused review up to a full audit. Typed by you only. The project's `security-levels.md` says at which points (first beta, real money, a trust-boundary change, and so on) to run it.
 - `/groundwork:seo`: search visibility for any project, new or old: keyword and page planning, page and crawl audits with a bundled crawler, launch checklist, indexing diagnosis, site moves, measurement, AI search, the local engines that the service's languages call for (such as Naver, Yandex or Baidu) and app-store search. Typed by you, or started by Claude when you bring up search. It tells you what to do in a webmaster tool, DNS or a store console; it changes none of them.
+- `/groundwork:document [format and purpose]`: a new pptx, docx, xlsx or pdf: an interview, an outline to approve, three rendered style samples to pick from, then the file, built by Anthropic's document-skills and, with LibreOffice and Poppler installed, checked page by page. Saved in the current folder by default. Typed by you, or started by Claude when you ask for a new document; small edits go to document-skills directly.
 
 There is also a `reference` skill that is not user-invocable; it only gives the paths of the modules and spec sections to a project's `CLAUDE.md` or spec that points at them.
 
 ## Dependency
 
 superpowers by Jesse Vincent (MIT), installed as `superpowers@claude-plugins-official`. Tested with 7.0.2. If it is missing, `/groundwork:new` stops and asks you to run `/plugin install superpowers@claude-plugins-official`.
+
+Anthropic's document-skills (Apache-2.0), `document-skills@anthropic-agent-skills` from the `anthropics/skills` marketplace, builds the files of `/groundwork:document`; it is installed when that skill first needs it, after your yes, so groundwork loads without it. Tested with commit `c82f95bc9d46`.
 
 ## License
 

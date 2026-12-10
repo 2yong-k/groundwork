@@ -1,7 +1,7 @@
 # {{project_name}} handoff
 > First prompt: `Session {{session_number}}. Read docs/plans/handoff.md, ask me about section 3 first, then continue from '1. Next'.`
 
-A document for ending a session so the next session can pick it up. Before each commit, run the carry-over check: every ID in the previous version appears in the new one — open items in section 4, closed ones in section 5 (`git show HEAD:docs/plans/handoff.md` gives the previous version). **Only what comes next, 10KB or less.** Finished work goes in the ledger · git, facts that stay the same across sessions in the status board (`docs/plans/status.md`), rules · lessons in CLAUDE.md. The current state lives only in this document. For work in progress write only the plan path; the position goes in the plan head's `Resume at`. Overwrite it at the end of each big step.
+A document for ending a session so the next session can pick it up. Before each commit, run the carry-over check: every ID in the previous version's sections 0-4 appears in the new one — open items in section 4, closed ones in section 5, which the next version may drop (`git show HEAD:docs/plans/handoff.md` gives the previous version). **Only what comes next, 10KB or less.** Finished work goes in the ledger · git, facts that stay the same across sessions in the status board (`docs/plans/status.md`), rules · lessons in CLAUDE.md. The current state lives only in this document. For work in progress write only the plan path; the position goes in the plan head's `Resume at`. Overwrite it at the end of each big step.
 
 ## 0. Now (10 lines or less)
 - main HEAD · WIP · open side branches: `node scripts/trunk.mjs` (do not copy them here)
@@ -10,7 +10,7 @@ A document for ending a session so the next session can pick it up. Before each 
 1. {{next_item}} — Start at: {{plan_path}} (the position is in the plan head's `Resume at`)
 <!-- Next goal: {{next_goal}} -->
 
-## 2. Scheduled (a new session re-arms the schedules)
+## 2. Scheduled (a new session re-arms each one CronList does not show)
 <!-- When the date comes, check without asking and report. Something watched with no schedule goes on an 'ongoing' line; once it passes its threshold, move it to the ledger with a number. -->
 - YYYY-MM-DD HH:MM TZ — {{what_to_check}} · {{where}}
 - ongoing — {{signal}} (threshold {{threshold}}) · next check YYYY-MM-DD

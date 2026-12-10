@@ -12,7 +12,7 @@ If the session is cut before the lock gate, the answers so far go into the hando
 4. **Color** — one brand color (hex if there is one), the temperature of the neutrals (warm/cool/true gray), whether dark mode is needed. Recommendation: 1 accent color + 5 status tones (neutral · info · positive · warn · danger), everything else neutral. Set both light and dark values.
 5. **Density** — how much information fits on one screen (the default is medium-high). Products heavy on tables and lists: high.
 6. **Shape** — corners (0/2/4/8px), border-led vs shadow-led, how surfaces are separated. Recommendation: a radius scale of 2 steps at most, shadows only on floating elements (menus · modals).
-7. **Motion** — none/restrained/expressive. Recommendation: restrained — 120–200ms, ease-out, respect `prefers-reduced-motion` (both CSS and JS animation).
+7. **Motion** — none/restrained/expressive. Recommendation: restrained — 120–200ms, ease-out, respect `prefers-reduced-motion` (both CSS and JS animation), and the generated CSS sets every duration token to 0ms under reduce, so fades end at once too.
 8. **Ban list** — what the user never wants to see. Show the B checklist below and ask what to add. If an addition is a taste that fits any project, write it in the token-lock commit report as one line the user could add to their global `~/.claude/CLAUDE.md`. Do not ask about it (that message's question is the one next-step question). The user decides whether to add it (`DESIGN.md` is read only in this project).
 
 ## B. AI-default aesthetics ban checklist (applies to both the sheet and the code)

@@ -10,7 +10,7 @@
     {
       "name": "groundwork",
       "source": "./plugins/groundwork",
-      "description": "Interview, skeleton, design lock-in and a gate-passing scaffold from an empty folder, then the first task; overlay onto an existing project; operating rules, gates and runbooks."
+      "description": "Interview, skeleton, design lock-in and a gate-passing scaffold from an empty folder, then the first task; overlay onto an existing project; operating rules, gates and runbooks; new documents as pptx, docx, xlsx or pdf."
     }
   ],
   "metadata": {

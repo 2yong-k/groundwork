@@ -223,10 +223,11 @@ const HANDOFF_MAX = 10240;
 // M1-1, BUG-12, PAY-3a). ASCII word edges, so Hangul right next to an ID does not hide it.
 const HANDOFF_ID = /\[[^\[\]\n]{2,}\](?!\()|#[0-9]+\b|\bADR [0-9]{4}\b|\b[A-Z]+-?[0-9]+(?:-[0-9]+)*[a-z]?\b/g;
 
-// A range of one prefix, which stands for each ID in it: C26~C30, C26~30, J5–J19, AQ-1..AQ-3, ADR NNNN~NNNN, and
-// with a hyphen only when the prefix repeats (CG1-CG3; M1-1 stays one ID). At most RANGE_MAX members, numbered at the
-// start's width (C08~C10 holds C09); an end below its start is no range.
-const HANDOFF_RANGE = /\b(ADR |[A-Z]+-?)([0-9]+)(?:(?:~|–|\.\.)\1?|-\1)([0-9]+)\b/g;
+// A range of one prefix, which stands for each ID in it: C26~C30, C26~30, J5–J19, AQ-1..AQ-3, ADR NNNN~NNNN,
+// M1-1~M1-3, M1-1~3, and with a hyphen only when the prefix repeats (CG1-CG3, M1-1-M1-3; M1-1 stays one ID). At most
+// RANGE_MAX members, numbered at the start's width (C08~C10 holds C09); an end below its start, or an end followed by
+// -<digit> (B-4-1~4-3), is no range.
+const HANDOFF_RANGE = /\b(ADR |[A-Z]+-?(?:[0-9]+-)*)([0-9]+)(?:(?:~|–|\.\.)\1?|-\1)([0-9]+)\b(?!-[0-9])/g;
 const RANGE_MAX = 200;
 
 function rangeMembers([, prefix, from, to]) {
@@ -242,6 +243,25 @@ function idsOf(text) {
   return [...new Set([...(plain.match(HANDOFF_ID) ?? []), ...[...plain.matchAll(HANDOFF_RANGE)].flatMap(rangeMembers)])];
 }
 
+// A handoff's sections headed `## <n>.`, each from its heading to the next ## heading or the end of the text.
+const sectionsOf = (n) => new RegExp(String.raw`^## ${n}\.[^\n]*(?:\n(?!## )[^\n]*)*`, 'gm');
+
+// Whether the new text's IDs carry a committed ID: the ID itself, or for a [short name] the bare ID it brackets ([J1]
+// by J1). Every ID of the new text without brackets is a bare ID or a range member, so the bracketed text is one.
+const carried = (now, id) => now.has(id) || (id.startsWith('[') && now.has(id.slice(1, -1)));
+
+// Line 2 of a handoff as a handoff-line2 line when it does not start with the first-prompt marker, which both a cut's
+// line and the stage-5 template's start with; none when it does.
+function lineTwoLines(text) {
+  const second = (text.split('\n')[1] ?? '').replace(/\r$/, '');
+  return second.startsWith('> First prompt: ') ? [] : [`handoff-line2: ${second}`];
+}
+
+// Each line of a handoff's section 4 that names .superpowers/, scratch git ignores that the next reader may not have,
+// as a handoff-scratch line.
+const scratchLines = (text) => (text.match(sectionsOf(4)) ?? []).flatMap((section) => section.split('\n'))
+  .filter((line) => line.includes('.superpowers/')).map((line) => `handoff-scratch: ${line.replace(/\r$/, '')}`);
+
 // The handoff in base's last commit, as git show HEAD:./docs/plans/handoff.md prints it; null with no git found, no
 // .git at or above base, no commit yet or no such file in it. A git that refuses the repository is exit 2.
 function committedHandoff(base) {
@@ -252,8 +272,10 @@ function committedHandoff(base) {
   return git(base, env, ['cat-file', 'blob', decoded(found.stdout)]).stdout.toString('utf8');
 }
 
-// The handoff of the folder itself (never its git top): its size in bytes against the docs gate's cap, and each ID of
-// its committed version that it lacks.
+// The handoff of the folder itself (never its git top): its size in bytes against the docs gate's cap, each ID of its
+// committed version outside section 5 that it lacks, its line 2 when that is not the first prompt, and each section 4
+// line pointing into scratch. The committed section 5 lists items closed before this cut, so a closed ID is carried
+// once, by the cut that closes it.
 function handoffCheck(target) {
   const base = guarded(target);
   const file = path.join(base, HANDOFF);
@@ -266,18 +288,21 @@ function handoffCheck(target) {
   }
   if (!isFile) throw new SetupError(`no ${HANDOFF}`);
   const bytes = readFileSync(file);
-  const now = new Set(idsOf(bytes.toString('utf8')));
+  const text = bytes.toString('utf8');
+  const now = new Set(idsOf(text));
   const before = committedHandoff(base);
-  const missing = before === null ? [] : idsOf(before).filter((id) => !now.has(id));
+  const missing = before === null ? [] : idsOf(before.replace(sectionsOf(5), '')).filter((id) => !carried(now, id));
+  const flagged = [...missing.map((id) => `handoff-missing: ${id}`), ...lineTwoLines(text), ...scratchLines(text)];
   const over = bytes.length > HANDOFF_MAX ? 1 : 0;
   const summary = `handoff: size=${bytes.length} max=${HANDOFF_MAX} previous=${before === null ? 'none' : 'head'} missing=${missing.length}`;
-  return { found: missing.length + over, lines: [...missing.map((id) => `handoff-missing: ${id}`), summary] };
+  return { found: flagged.length + over, lines: [...flagged, summary] };
 }
 
 const CHECKS = { leftovers: leftoversCheck, twins: twinsCheck, handoff: handoffCheck };
 
 /** @param {string[]} argv  @returns {Promise<number>} 0 facts (a guard stop is one); 1 leftovers or twins found, or a
- *  handoff over the cap or missing an ID; 2 usage, or a check unable to read what it checks */
+ *  handoff over the cap, missing an ID its committed version holds outside section 5, with a line 2 that is not the
+ *  first prompt or with a section 4 line naming .superpowers/; 2 usage, or a check unable to read what it checks */
 export async function main(argv) {
   const args = argsOf(argv);
   if (args === null) {
